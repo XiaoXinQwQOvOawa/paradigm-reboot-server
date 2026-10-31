@@ -200,3 +200,19 @@ npm run start
 本次改动按要求没有跑端到端测试；只做了 TypeScript 构建、APK 重打包/签名和热更目录生成。
 4.12.1 的一些可选接口（如 `play/upload_multi_result`、部分商店/活动接口）仍可能 404，
 核心登录、单机成绩和对战握手路由已保留。
+
+## 部署注意：不要跨系统复制 node_modules
+
+Windows 上安装好的 `node_modules` 不能直接上传到 Linux，原生 `.node` 文件会报
+`invalid ELF header`。密码哈希已改用纯 JS 的 `bcryptjs`，在服务器上这样重装即可：
+
+```bash
+cd /www/wwwroot/网站/paradigm
+rm -rf node_modules
+npm install
+npm run build
+npm run start
+```
+
+如果服务器上还残留 `node_modules/bcrypt`，说明 `package.json`/`package-lock.json`
+没有同步到最新版本；确认依赖里只有 `bcryptjs`，不要再安装 `bcrypt`。

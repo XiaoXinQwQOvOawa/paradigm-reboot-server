@@ -1,7 +1,7 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import fastifyJwt, { JWT } from "@fastify/jwt";
 import { randomUUID, randomInt } from "crypto";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import type { UserDoc } from "../models/User";
 
 declare module "fastify" {

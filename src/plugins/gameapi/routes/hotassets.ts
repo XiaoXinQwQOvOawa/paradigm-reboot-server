@@ -29,7 +29,10 @@ async function proxy(
     reply: FastifyReply,
     url: string
 ) {
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = {
+        // Keep byte ranges/content-length consistent between origin and client.
+        "Accept-Encoding": "identity",
+    };
     if (request.headers.range) headers.Range = String(request.headers.range);
 
     let upstream: Response;
@@ -40,8 +43,10 @@ async function proxy(
         return { status: "failed", code: "HOTASSETS_ORIGIN_UNAVAILABLE", message: error?.message ?? "fetch failed" };
     }
 
+    const encoding = upstream.headers.get("content-encoding");
     reply.code(upstream.status);
     for (const name of ["content-type", "content-length", "accept-ranges", "content-range", "etag", "last-modified"]) {
+        if (name === "content-length" && encoding) continue;
         const value = upstream.headers.get(name);
         if (value) reply.header(name, value);
     }

@@ -1,5 +1,5 @@
 import { FastifyInstance } from "fastify";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import type { UserDoc } from "../models/User";
 
 export function buildUserService(app: FastifyInstance) {
