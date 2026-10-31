@@ -1,9 +1,17 @@
 import { FastifyPluginAsync } from "fastify";
 
 const unauthenticatedUserRoutes: FastifyPluginAsync = async (app) => {
+    // In-game registration is closed: accounts are created through the admin
+    // API (POST /users/auth/register, API key required) instead.
+    const registrationDisabled = () => !app.config.GAME_REGISTRATION_ENABLED;
+
     app.post(
         "/register/send_code",
         async (request) => {
+            if (registrationDisabled()) {
+                return { status: "failed", code: "REGISTRATION_DISABLED" };
+            }
+
             const { email } = request.body as { email: string };
             const newCode = app.authService.createActionCode(email);
             if ((app.config.MAIL_DEBUG || !app.config.RESEND_API_KEY)) {
@@ -29,6 +37,10 @@ const unauthenticatedUserRoutes: FastifyPluginAsync = async (app) => {
     app.post(
         "/register/verify",
         async (request) => {
+            if (registrationDisabled()) {
+                return { status: "failed", code: "REGISTRATION_DISABLED" };
+            }
+
             const { email, actionCode } = request.body as { email: string, actionCode: string };
             const [success, expired] = app.authService.verifyActionCode(email, actionCode);
             if (!success) {
@@ -46,6 +58,10 @@ const unauthenticatedUserRoutes: FastifyPluginAsync = async (app) => {
     app.post(
         "/register/confirm",
         async (request) => {
+            if (registrationDisabled()) {
+                return { status: "failed", code: "REGISTRATION_DISABLED" };
+            }
+
             const { email, verifyCode, password } = request.body as { email: string, verifyCode: string, password: string };
             if (!await app.authService.checkVerifyCode(email, verifyCode)) {
                 return { status: "failed", code: "INVALID_VERIFY_CODE" };

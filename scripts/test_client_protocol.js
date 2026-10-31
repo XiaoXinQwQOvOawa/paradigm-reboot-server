@@ -7,6 +7,9 @@
  * battle WebSocket heartbeat.  Run while the server is up:
  *
  *   node scripts/test_client_protocol.js
+ *
+ * The registration step requires GAME_REGISTRATION_ENABLED=true on the server;
+ * with the default (false) only login can be exercised.
  */
 
 const crypto = require("crypto");

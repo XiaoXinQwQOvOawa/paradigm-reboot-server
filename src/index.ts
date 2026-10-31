@@ -49,6 +49,8 @@ declare module 'fastify' {
 
       PARADIGM_ONLINE_ENABLED: boolean,
       PARADIGM_ONLINE_FORCE_ACTIVE: boolean,
+
+      GAME_REGISTRATION_ENABLED: boolean,
     };
     mail: MailTransport;
   }
@@ -167,6 +169,11 @@ const ENV_SCHEMA = {
       default: true
     },
     PARADIGM_ONLINE_FORCE_ACTIVE: {
+      type: "boolean",
+      default: false
+    },
+
+    GAME_REGISTRATION_ENABLED: {
       type: "boolean",
       default: false
     },

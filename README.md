@@ -52,9 +52,9 @@ It currently supports:
 
 The repository also contains the 4.12.1 client patch and deployment notes:
 
-- [CLIENT_PATCH.md](CLIENT_PATCH.md) — port/domain mapping, client APK, MySQL,
-  Resend, external hot-asset hosting and the Android app-data folder layout.
 - `scripts/patch_client.py` — repoint an APK at a custom API/battle server.
+- `scripts/patch_loose_files.py` — same rewrites for an already-extracted
+  `global-metadata.dat` / `libil2cpp.so` pair when the APK is unavailable.
 - `scripts/prepare_hotassets.py` — turn the phone's `files/assetpacks` folder
   into a static hot-asset root.
 - `schema.sql` — MySQL 8.0 schema (also created automatically).
