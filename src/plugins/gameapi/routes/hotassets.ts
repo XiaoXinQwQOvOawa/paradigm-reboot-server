@@ -18,6 +18,25 @@ function originBase(app: any): string {
     return String(app.config.HOTASSETS_ORIGIN || "").replace(/\/+$/, "");
 }
 
+function resourceUrl(
+    app: any,
+    request: FastifyRequest,
+    platform: string,
+    kind: "catalog" | "catalog_checksum" | "asset",
+    assetPath?: string
+): string {
+    const origin = originBase(app);
+    if (origin) {
+        if (kind === "asset") return `${origin}/assets/${platform}/${assetPath ?? ""}`;
+        return `${origin}/catalog/${platform}/${kind}.json`;
+    }
+
+    const base = publicBase(app, request);
+    if (kind === "asset") return `${base}/server/hotassets/download_asset/${platform}/${assetPath ?? ""}`;
+    if (kind === "catalog_checksum") return `${base}/server/hotassets/download_catalog_checksum/${platform}`;
+    return `${base}/server/hotassets/download_catalog/${platform}`;
+}
+
 function normalizeAssetPath(input: string): string {
     return input
         .replace(/^\{[^}]+\}\//, "")
@@ -141,12 +160,11 @@ const serverRoutes: FastifyPluginAsync = async (app) => {
                 return { status: "failed", code: "INVALID_PLATFORM" };
             }
 
-            const base = publicBase(app, request);
             return {
                 status: "OK",
                 url: {
-                    catalog: `${base}/server/hotassets/download_catalog/${platform}`,
-                    checksum: `${base}/server/hotassets/download_catalog_checksum/${platform}`,
+                    catalog: resourceUrl(app, request, platform, "catalog"),
+                    checksum: resourceUrl(app, request, platform, "catalog_checksum"),
                 },
                 version: app.gameDataService.getCatalogMetadata().version,
             };
@@ -168,12 +186,11 @@ const serverRoutes: FastifyPluginAsync = async (app) => {
             }
 
             const { url_list } = request.body as { url_list: string[] };
-            const base = publicBase(app, request);
 
             const data: { [key: string]: string } = {};
             for (const url of url_list) {
                 const assetPath = normalizeAssetPath(url);
-                data[url] = `${base}/server/hotassets/download_asset/${platform}/${assetPath}`;
+                data[url] = resourceUrl(app, request, platform, "asset", assetPath);
             }
             return { status: "OK", data };
         }
