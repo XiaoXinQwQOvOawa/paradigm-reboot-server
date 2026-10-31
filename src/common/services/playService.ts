@@ -1,6 +1,7 @@
 import { FastifyInstance } from "fastify";
 import type { PlayResultDoc, PlayResultLean } from "../models/PlayResult";
 import { UserDoc } from "../models/User";
+import { newId } from "../mysql/DocumentStore";
 
 export function buildPlayService(app: FastifyInstance) {
     const { User, PlayResult } = app.models;
@@ -217,6 +218,8 @@ export function buildPlayService(app: FastifyInstance) {
             }
             const finalRating = Math.floor((totalRating / 50) * 100);
 
+            const previousRating = user.rating;
+
             const result = await User.findByIdAndUpdate(
                 user._id,
                 { rating: finalRating },
@@ -224,6 +227,13 @@ export function buildPlayService(app: FastifyInstance) {
             );
             if (result) {
                 user.rating = result.rating;
+            }
+
+            if (result && finalRating !== previousRating) {
+                await app.mysql.execute(
+                    "INSERT INTO rating_history (id, user_id, rating, created_at) VALUES (?, ?, ?, ?)",
+                    [newId(), user._id, finalRating, new Date()],
+                );
             }
         },
         

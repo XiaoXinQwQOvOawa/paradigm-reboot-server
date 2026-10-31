@@ -98,3 +98,12 @@ CREATE TABLE IF NOT EXISTS `battle_participations` (
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_battle_user_room` (`user_id`, `room_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE IF NOT EXISTS `rating_history` (
+    `id` CHAR(24) NOT NULL,
+    `user_id` CHAR(24) NOT NULL,
+    `rating` INT NOT NULL DEFAULT 0,
+    `created_at` DATETIME(3) NOT NULL,
+    PRIMARY KEY (`id`),
+    KEY `idx_rating_history_user` (`user_id`, `created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

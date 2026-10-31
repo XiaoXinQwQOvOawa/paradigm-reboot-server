@@ -59,6 +59,19 @@ The repository also contains the 4.12.1 client patch and deployment notes:
   into a static hot-asset root.
 - `schema.sql` — MySQL 8.0 schema (also created automatically).
 
+## Website
+
+The `public/` directory contains a standalone PHP 8 user center for this server:
+
+- Registration (email code + invite), login and password reset
+- Player dashboard, account settings, AC / DP / NAVI editing and QQ avatar
+- Rating leaderboard, single-chart leaderboard, public player profiles and Rating history
+- Site notifications and an admin panel (users, invites, notifications, player tools, system)
+
+It connects directly to the same MySQL database as the Node server; no extra API is required.
+See [`public/README.md`](public/README.md) for configuration and deployment. The site is
+served from `public/` and is not part of `npm run build`.
+
 ## Disclaimer
 
 This project is not affiliated with TunerGames.
