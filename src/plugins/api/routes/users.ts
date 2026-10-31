@@ -246,7 +246,7 @@ const usersRoutes: FastifyPluginAsync = async (app) => {
 
             try {
                 await app.mail.sendMail({
-                    from: app.config.SMTP_FROM,
+                    from: app.config.RESEND_FROM,
                     to: email,
                     subject: "Account action - Verification Code",
                     text: `An application is requesting access to your account. Your verification code is: ${newCode}`

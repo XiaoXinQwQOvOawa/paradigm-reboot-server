@@ -117,7 +117,7 @@ const battleApp: FastifyPluginAsync = async (app) => {
                 return { status: "failed", code: "USER_NOT_FOUND" };
             }
 
-            const users = await app.models.User.find().sort({ battleRating: -1, _id: 1 });
+            const users: any[] = await app.models.User.find().sort({ battleRating: -1, _id: 1 });
             const userRankIndex = users.findIndex(user => String(user._id) === String(request.user!._id)) + 1;
             const rankList = [];
             for (let i = 0; i < users.length; i++) {

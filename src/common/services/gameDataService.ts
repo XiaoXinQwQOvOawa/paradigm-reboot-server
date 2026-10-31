@@ -130,7 +130,7 @@ export interface GameData {
     prdOnlinePurchases: PrdOnlinePurchase[];
     catalog: {
         metadata: {
-            version: string;
+            version: number;
         };
         ios: {
             data: any;
@@ -235,7 +235,7 @@ export function buildGameDataService(app: FastifyInstance) {
             return gameData.songMeta;
         },
 
-        getCatalogMetadata(): { version: string } {
+        getCatalogMetadata(): { version: number } {
             return gameData.catalog.metadata;
         },
 

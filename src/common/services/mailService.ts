@@ -7,7 +7,7 @@ export function buildMailService(app: FastifyInstance) {
 
     return {
         async getMails(user: UserDoc): Promise<MailDoc[]> {
-            const mails = await Mail.find({
+            const mails: MailDoc[] = await Mail.find({
                 $and: [
                     {
                         $or: [
@@ -24,12 +24,12 @@ export function buildMailService(app: FastifyInstance) {
                 ],
             });
 
-            return mails.filter((mail) => !user.mailsDeleted.includes(mail.id));
+            return mails.filter((mail: MailDoc) => !user.mailsDeleted.includes(mail.id));
         },
 
         async getUnreadMails(user: UserDoc): Promise<MailDoc[]> {
-            const mails = await this.getMails(user);
-            return mails.filter(mail => !user.mailsRead.includes(mail.id));
+            const mails: MailDoc[] = await this.getMails(user);
+            return mails.filter((mail: MailDoc) => !user.mailsRead.includes(mail.id));
         },
 
         async getMailItems(user: UserDoc, mailId: string): Promise<{ type: string, count: number, id: string }[] | null> {
@@ -79,8 +79,8 @@ export function buildMailService(app: FastifyInstance) {
                 }
             }
 
-            const mails = await this.getMails(user);
-            return mails.filter((mail) => !this.hasReadMail(user, mail.id));
+            const mails: MailDoc[] = await this.getMails(user);
+            return mails.filter((mail: MailDoc) => !this.hasReadMail(user, mail.id));
         },
 
         async claimMail(user: UserDoc, mailId: string): Promise<void> {

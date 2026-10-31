@@ -1,13 +1,12 @@
 import fastify from "fastify";
 import fastifyEnv from "@fastify/env";
 
-import { createTransport, Transporter } from "nodemailer";
-
 import encryptionPlugin from "./common/plugins/encryption";
 import authPlugin from "./common/plugins/auth";
-import mongoosePlugin from "./common/plugins/mongoose";
+import mysqlPlugin from "./common/plugins/mysql";
 import modelsPlugin from "./common/plugins/models";
 import servicesPlugin from "./common/plugins/services";
+import { buildMailTransport, MailTransport } from "./common/services/emailService";
 
 import apiApp from "./plugins/api";
 import gameApiApp from "./plugins/gameapi";
@@ -24,8 +23,21 @@ declare module 'fastify' {
       BATTLE_AES_KEY: string,
       TRUST_PROXY: boolean,
       API_KEY: string,
-      MONGODB_URI: string,
       JWT_SECRET: string,
+
+      MYSQL_HOST: string,
+      MYSQL_PORT: number,
+      MYSQL_USER: string,
+      MYSQL_PASSWORD: string,
+      MYSQL_DATABASE: string,
+      MYSQL_CONNECTION_LIMIT: number,
+
+      RESEND_API_KEY: string,
+      RESEND_FROM: string,
+      MAIL_DEBUG: boolean,
+
+      PUBLIC_API_BASE: string,
+      HOTASSETS_ORIGIN: string,
 
       CROSS_DECODE_USE_LINKER: boolean,
       CROSS_DECODE_LINKER_URL: string,
@@ -37,19 +49,13 @@ declare module 'fastify' {
 
       PARADIGM_ONLINE_ENABLED: boolean,
       PARADIGM_ONLINE_FORCE_ACTIVE: boolean,
-
-      SMTP_HOST: string,
-      SMTP_PORT: number,
-      SMTP_USERNAME: string,
-      SMTP_PASSWORD: string,
-      SMTP_FROM: string,
     };
-    mail: Transporter;
+    mail: MailTransport;
   }
 }
 const ENV_SCHEMA = {
   type: 'object',
-  required: [ "PORT", "BATTLE_PORT", "TRUST_PROXY", "AES_KEY", "BATTLE_AES_KEY", "MONGODB_URI", "JWT_SECRET", "SMTP_HOST", "SMTP_PORT", "SMTP_USERNAME", "SMTP_PASSWORD", "SMTP_FROM" ],
+  required: [ "PORT", "BATTLE_PORT", "AES_KEY", "BATTLE_AES_KEY", "JWT_SECRET", "MYSQL_HOST", "MYSQL_USER", "MYSQL_DATABASE" ],
   properties: {
     HOST: {
       type: "string",
@@ -68,11 +74,12 @@ const ENV_SCHEMA = {
       default: 3002
     },
     API_KEY: {
-      type: "string"
+      type: "string",
+      default: ""
     },
     TRUST_PROXY: {
       type: "boolean",
-      default: false
+      default: true
     },
     AES_KEY: {
       type: "string",
@@ -80,11 +87,55 @@ const ENV_SCHEMA = {
     BATTLE_AES_KEY: {
       type: "string",
     },
-    MONGODB_URI: {
-      type: "string"
-    },
     JWT_SECRET: {
       type: "string"
+    },
+
+    MYSQL_HOST: {
+      type: "string",
+      default: "127.0.0.1"
+    },
+    MYSQL_PORT: {
+      type: "number",
+      default: 3306
+    },
+    MYSQL_USER: {
+      type: "string",
+      default: "root"
+    },
+    MYSQL_PASSWORD: {
+      type: "string",
+      default: ""
+    },
+    MYSQL_DATABASE: {
+      type: "string",
+      default: "paradih"
+    },
+    MYSQL_CONNECTION_LIMIT: {
+      type: "number",
+      default: 10
+    },
+
+    RESEND_API_KEY: {
+      type: "string",
+      default: ""
+    },
+    RESEND_FROM: {
+      type: "string",
+      default: ""
+    },
+    MAIL_DEBUG: {
+      type: "boolean",
+      default: false
+    },
+
+    PUBLIC_API_BASE: {
+      type: "string",
+      default: ""
+    },
+    HOTASSETS_ORIGIN: {
+      type: "string",
+      default: ""
     },
 
     CROSS_DECODE_USE_LINKER: {
@@ -119,22 +170,6 @@ const ENV_SCHEMA = {
       type: "boolean",
       default: false
     },
-
-    SMTP_HOST: {
-      type: "string"
-    },
-    SMTP_PORT: {
-      type: "number"
-    },
-    SMTP_USERNAME: {
-      type: "string"
-    },
-    SMTP_PASSWORD: {
-      type: "string"
-    },
-    SMTP_FROM: {
-      type: "string"
-    },
   }
 };
 
@@ -156,16 +191,8 @@ async function main() {
       done()
     })
 
-    await gameApiInstance.decorate("mail", createTransport({
-        host: gameApiInstance.config.SMTP_HOST,
-        port: gameApiInstance.config.SMTP_PORT,
-        secure: gameApiInstance.config.SMTP_PORT == 465,
-        auth: {
-            user: gameApiInstance.config.SMTP_USERNAME,
-            pass: gameApiInstance.config.SMTP_PASSWORD,
-        }
-    }));
-    await gameApiInstance.register(mongoosePlugin, { uri: gameApiInstance.config.MONGODB_URI });
+    await gameApiInstance.decorate("mail", buildMailTransport(gameApiInstance.config));
+    await gameApiInstance.register(mysqlPlugin);
     await gameApiInstance.register(modelsPlugin);
     await gameApiInstance.register(servicesPlugin);
     await gameApiInstance.register(encryptionPlugin, {
@@ -180,16 +207,8 @@ async function main() {
 
     const apiInstance = fastify({ logger: true });
     await apiInstance.register(fastifyEnv, { dotenv: true, schema: ENV_SCHEMA });
-    await apiInstance.decorate("mail", createTransport({
-        host: apiInstance.config.SMTP_HOST,
-        port: apiInstance.config.SMTP_PORT,
-        secure: apiInstance.config.SMTP_PORT == 465,
-        auth: {
-            user: apiInstance.config.SMTP_USERNAME,
-            pass: apiInstance.config.SMTP_PASSWORD,
-        }
-    }));
-    await apiInstance.register(mongoosePlugin, { uri: apiInstance.config.MONGODB_URI });
+    await apiInstance.decorate("mail", buildMailTransport(apiInstance.config));
+    await apiInstance.register(mysqlPlugin);
     await apiInstance.register(modelsPlugin);
     await apiInstance.register(servicesPlugin);
     await apiInstance.register(authPlugin);
@@ -207,7 +226,7 @@ async function main() {
         }
     }
 
-    await battleInstance.register(mongoosePlugin, { uri: battleInstance.config.MONGODB_URI });
+    await battleInstance.register(mysqlPlugin);
     await battleInstance.register(modelsPlugin);
     await battleInstance.register(servicesPlugin);
     await battleInstance.register(encryptionPlugin, {

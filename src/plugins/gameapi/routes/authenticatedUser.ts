@@ -34,7 +34,7 @@ const authenticatedUserRoutes: FastifyPluginAsync = async (app) => {
                 api_min_ver: 97,
                 first_login: !request.user.hasSetUsername,
                 last_device_id: (request.headers["x-device-id"] as string) || "",
-                latest_ver: 97,
+                latest_ver: 99,
 
                 battle_token: battleToken,
                 web_token: "",

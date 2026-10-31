@@ -6,15 +6,23 @@ const unauthenticatedUserRoutes: FastifyPluginAsync = async (app) => {
         async (request) => {
             const { email } = request.body as { email: string };
             const newCode = app.authService.createActionCode(email);
+            if ((app.config.MAIL_DEBUG || !app.config.RESEND_API_KEY)) {
+                app.log.info(`[mail:debug] register code for ${email}: ${newCode}`);
+            }
 
             await app.mail.sendMail({
-                from: app.config.SMTP_FROM,
+                from: app.config.RESEND_FROM,
                 to: email,
                 subject: "Account action - Verification Code",
                 text: `You're trying to register your account. Your verification code is: ${newCode}`
             });
 
-            return { status: "success", code: "OK", data: {} };
+            return {
+                status: "success",
+                code: "OK",
+                data: {},
+                ...((app.config.MAIL_DEBUG || !app.config.RESEND_API_KEY) ? { debugCode: newCode } : {}),
+            };
         }
     );
 
@@ -31,7 +39,7 @@ const unauthenticatedUserRoutes: FastifyPluginAsync = async (app) => {
             if (verifyCode == null) {
                 verifyCode = await app.authService.createVerifyCode(email);
             }
-            return { status: "success", code: "OK", data: { verifyCode } };
+            return { status: "success", code: "OK", verifyCode, data: { verifyCode } };
         }
     );
 
@@ -59,7 +67,7 @@ const unauthenticatedUserRoutes: FastifyPluginAsync = async (app) => {
                 return { status: "failed", code: "USER_NOT_FOUND" };
             }
             
-            return { status: "success", code: "OK", data: { canBeLoginByPassword: true } } // Since we always force password
+            return { status: "success", code: "OK", canBeLoginByPassword: true, data: { canBeLoginByPassword: true } } // Since we always force password
         }
     );
 
@@ -86,6 +94,8 @@ const unauthenticatedUserRoutes: FastifyPluginAsync = async (app) => {
             return {
                 status: "success",
                 code: "OK",
+                authToken,
+                sure_migrated: true,
                 data: {
                     authToken,
                     sure_migrated: true,
@@ -105,7 +115,7 @@ const unauthenticatedUserRoutes: FastifyPluginAsync = async (app) => {
             }
 
             const authToken = app.authService.issueAuthToken(user._id as string, email);
-            return { status: "success", code: "OK", data: { authToken } };
+            return { status: "success", code: "OK", authToken, data: { authToken } };
         }
     );
 
@@ -114,15 +124,23 @@ const unauthenticatedUserRoutes: FastifyPluginAsync = async (app) => {
         async (request) => {
             const { email } = request.body as { email: string };
             const newCode = app.authService.createActionCode(email);
+            if ((app.config.MAIL_DEBUG || !app.config.RESEND_API_KEY)) {
+                app.log.info(`[mail:debug] login code for ${email}: ${newCode}`);
+            }
 
             await app.mail.sendMail({
-                from: app.config.SMTP_FROM,
+                from: app.config.RESEND_FROM,
                 to: email,
                 subject: "Account action - Verification Code",
                 text: `You're trying to login into your account. Your verification code is: ${newCode}`
             });
 
-            return { status: "success", code: "OK", data: {} };
+            return {
+                status: "success",
+                code: "OK",
+                data: {},
+                ...((app.config.MAIL_DEBUG || !app.config.RESEND_API_KEY) ? { debugCode: newCode } : {}),
+            };
         }
     );
 
@@ -141,7 +159,7 @@ const unauthenticatedUserRoutes: FastifyPluginAsync = async (app) => {
             }
 
             const authToken = app.authService.issueAuthToken(user._id as string, email);
-            return { status: "success", code: "OK", data: { authToken } };
+            return { status: "success", code: "OK", authToken, data: { authToken } };
         }
     );
 
@@ -156,7 +174,7 @@ const unauthenticatedUserRoutes: FastifyPluginAsync = async (app) => {
             }
 
             const authToken = app.authService.issueAuthToken(request.user._id as string, request.user.email);
-            return { status: "success", code: "OK", data: { authToken } };
+            return { status: "success", code: "OK", authToken, data: { authToken } };
         }
     );
 };

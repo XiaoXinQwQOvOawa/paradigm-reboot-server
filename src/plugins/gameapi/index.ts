@@ -10,6 +10,23 @@ import mailRoutes from "./routes/mail";
 import main05EventRoutes from "./routes/main05Event";
 
 const gameApiApp: FastifyPluginAsync = async (app) => {
+    // Served to the client's maintenance check (global.json). Keeping it
+    // local means the client does not depend on the official CDN.
+    app.get("/global.json", async () => ({
+        mainServer: {
+            startTime: 0,
+            endTime: 0,
+            isInMaintenance: false,
+            tipsMsg: { zh: "", tc: "", en: "", jp: "" },
+        },
+        battleServer: {
+            startTime: 0,
+            endTime: 0,
+            isInMaintenance: false,
+            tipsMsg: { zh: "", tc: "", en: "", jp: "" },
+        },
+    }));
+
     app.register(unauthenticatedUserRoutes, { prefix: "/user" });
     app.register(serverRoutes, { prefix: "/server" });
     app.register(rankRoutes, { prefix: "/server/rank" });

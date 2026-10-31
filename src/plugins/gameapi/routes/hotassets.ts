@@ -1,4 +1,5 @@
-import { FastifyPluginAsync } from "fastify";
+import { FastifyPluginAsync, FastifyReply, FastifyRequest } from "fastify";
+import { Readable } from "stream";
 
 interface PlatformParams {
     platform?: string;
@@ -8,8 +9,49 @@ interface AssetParams extends PlatformParams {
     "*": string;
 }
 
+function publicBase(app: any, request: FastifyRequest): string {
+    const configured = String(app.config.PUBLIC_API_BASE || "").replace(/\/+$/, "");
+    return configured || `${request.protocol}://${request.host}`;
+}
+
+function originBase(app: any): string {
+    return String(app.config.HOTASSETS_ORIGIN || "").replace(/\/+$/, "");
+}
+
+function normalizeAssetPath(input: string): string {
+    return input
+        .replace(/^\{[^}]+\}\//, "")
+        .replace(/^\/+/, "");
+}
+
+async function proxy(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    url: string
+) {
+    const headers: Record<string, string> = {};
+    if (request.headers.range) headers.Range = String(request.headers.range);
+
+    let upstream: Response;
+    try {
+        upstream = await fetch(url, { headers, redirect: "follow" });
+    } catch (error: any) {
+        reply.code(502);
+        return { status: "failed", code: "HOTASSETS_ORIGIN_UNAVAILABLE", message: error?.message ?? "fetch failed" };
+    }
+
+    reply.code(upstream.status);
+    for (const name of ["content-type", "content-length", "accept-ranges", "content-range", "etag", "last-modified"]) {
+        const value = upstream.headers.get(name);
+        if (value) reply.header(name, value);
+    }
+
+    if (!upstream.body) return reply.send();
+    return reply.send(Readable.fromWeb(upstream.body as any));
+}
+
 const serverRoutes: FastifyPluginAsync = async (app) => {
-    // NOTE: These three doesn't exist in the actual server lol
+    // NOTE: These three don't exist in the actual server lol
     app.get(
         "/download_catalog/:platform",
         async (request, reply) => {
@@ -18,6 +60,12 @@ const serverRoutes: FastifyPluginAsync = async (app) => {
                 reply.status(400);
                 return { status: "failed", code: "INVALID_PLATFORM" };
             }
+
+            const origin = originBase(app);
+            if (origin) {
+                return proxy(request, reply, `${origin}/catalog/${platform}/catalog.json`);
+            }
+
             return app.gameDataService.getCatalog(platform).data;
         }
     );
@@ -30,6 +78,12 @@ const serverRoutes: FastifyPluginAsync = async (app) => {
                 reply.status(400);
                 return { status: "failed", code: "INVALID_PLATFORM" };
             }
+
+            const origin = originBase(app);
+            if (origin) {
+                return proxy(request, reply, `${origin}/catalog/${platform}/catalog_checksum.json`);
+            }
+
             return app.gameDataService.getCatalog(platform).checksum;
         }
     );
@@ -43,7 +97,22 @@ const serverRoutes: FastifyPluginAsync = async (app) => {
                 reply.status(400);
                 return { status: "failed", code: "INVALID_PLATFORM" };
             }
-            const assetPath = params["*"];
+
+            const assetPath = normalizeAssetPath(params["*"] ?? "");
+            if (!assetPath) {
+                reply.status(404);
+                return "";
+            }
+
+            const origin = originBase(app);
+            if (origin) {
+                return proxy(
+                    request,
+                    reply,
+                    `${origin}/assets/${platform}/${assetPath}`
+                );
+            }
+
             if (!app.gameDataService.assetExists(platform, assetPath)) {
                 reply.status(404);
                 return "";
@@ -51,7 +120,7 @@ const serverRoutes: FastifyPluginAsync = async (app) => {
 
             return reply.send(app.gameDataService.createAssetBinaryStreaming(request, reply, platform, assetPath));
         }
-    )
+    );
 
     app.get(
         "/catalog",
@@ -60,20 +129,21 @@ const serverRoutes: FastifyPluginAsync = async (app) => {
             if (!request.user) {
                 return { status: "failed", code: "USER_NOT_FOUND" };
             }
-            
+
             const platform = (request.headers["x-platform"] as string)?.toLowerCase();
             if (platform !== "ios" && platform !== "android") {
                 reply.status(400);
                 return { status: "failed", code: "INVALID_PLATFORM" };
             }
-            
+
+            const base = publicBase(app, request);
             return {
                 status: "OK",
                 url: {
-                    catalog: `${request.protocol}://${request.host}/server/hotassets/download_catalog/${platform}`,
-                    checksum: `${request.protocol}://${request.host}/server/hotassets/download_catalog_checksum/${platform}`
+                    catalog: `${base}/server/hotassets/download_catalog/${platform}`,
+                    checksum: `${base}/server/hotassets/download_catalog_checksum/${platform}`,
                 },
-                version: app.gameDataService.getCatalogMetadata().version
+                version: app.gameDataService.getCatalogMetadata().version,
             };
         }
     );
@@ -91,13 +161,15 @@ const serverRoutes: FastifyPluginAsync = async (app) => {
                 reply.status(400);
                 return { status: "failed", code: "INVALID_PLATFORM" };
             }
-            
-            const { url_list } = request.body as { url_list: string[] };
 
-            const data: {[key: string]: string} = {};
-            url_list.forEach((url) => {
-                data[url] = `${request.protocol}://${request.host}/server/hotassets/download_asset/${platform}${url}`;
-            });
+            const { url_list } = request.body as { url_list: string[] };
+            const base = publicBase(app, request);
+
+            const data: { [key: string]: string } = {};
+            for (const url of url_list) {
+                const assetPath = normalizeAssetPath(url);
+                data[url] = `${base}/server/hotassets/download_asset/${platform}/${assetPath}`;
+            }
             return { status: "OK", data };
         }
     );
@@ -106,7 +178,7 @@ const serverRoutes: FastifyPluginAsync = async (app) => {
         "/translation",
         { preHandler: app.authService.verifyAuthToken, config: { encrypted: true } },
         async (request, reply) => {
-            return {"status": "OK", "data": app.gameDataService.getTranslations() };
+            return { "status": "OK", "data": app.gameDataService.getTranslations() };
         }
     );
 
@@ -114,7 +186,7 @@ const serverRoutes: FastifyPluginAsync = async (app) => {
         "/songmeta",
         { preHandler: app.authService.verifyAuthToken, config: { encrypted: true } },
         async (request, reply) => {
-            return {"status": "OK", "data": app.gameDataService.getSongMeta() };
+            return { "status": "OK", "data": app.gameDataService.getSongMeta() };
         }
     );
 };
