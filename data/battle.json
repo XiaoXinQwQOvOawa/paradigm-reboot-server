@@ -1,0 +1,14 @@
+{
+    "enabled": true,
+    "announcement": "",
+    "endTime": 9999999999,
+    "seasonId": "phase_03",
+    "seasonStartTime": 1769153797,
+    "seasonEndTime": 9999999999,
+    "timeSlots": [
+        {
+            "start": "0:00",
+            "end": "23:59"
+        }
+    ]   
+}

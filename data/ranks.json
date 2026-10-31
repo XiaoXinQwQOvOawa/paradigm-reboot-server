@@ -1,0 +1,1522 @@
+[
+    {
+        "id": "common_season05_01",
+        "level": 1,
+        "type": 0,
+        "borders": [
+            200000,
+            600000
+        ],
+        "starBorders": [
+            200000,
+            600000
+        ],
+        "untilTime": 0,
+        "playCostType": "dp",
+        "cost": 1000,
+        "charts": [
+            "s/awakeninruins/invaded",
+            "s/anokumene/invaded",
+            "s/blmf/invaded",
+            "s/d3d3d3/invaded"
+        ],
+        "rewards": [
+            {
+                "star": 1,
+                "reward": {
+                    "type": "title",
+                    "value": "NChallengeD01"
+                },
+                "id": "common_season05_01_r01"
+            },
+            {
+                "star": 2,
+                "reward": {
+                    "type": "dp",
+                    "value": 25000
+                },
+                "id": "common_season05_01_r02"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "dp",
+                    "value": 25000
+                },
+                "id": "common_season05_01_r03"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "background",
+                    "value": "BGChallengeD01"
+                },
+                "id": "common_season05_01_r04"
+            }
+        ],
+        "gauge": {
+            "type": 1,
+            "values": {
+                "decrypted": 1000,
+                "received": -10000,
+                "lost": -100000
+            }
+        },
+        "unlockTag": {}
+    },
+    {
+        "id": "common_season05_02",
+        "level": 2,
+        "type": 0,
+        "borders": [
+            200000,
+            600000
+        ],
+        "starBorders": [
+            200000,
+            600000
+        ],
+        "untilTime": 0,
+        "playCostType": "dp",
+        "cost": 1000,
+        "charts": [
+            "s/elegante/invaded",
+            "s/random/invaded",
+            "s/disorder/invaded",
+            "s/pupa/invaded"
+        ],
+        "rewards": [
+            {
+                "star": 1,
+                "reward": {
+                    "type": "title",
+                    "value": "NChallengeD02"
+                },
+                "id": "common_season05_02_r01"
+            },
+            {
+                "star": 2,
+                "reward": {
+                    "type": "dp",
+                    "value": 25000
+                },
+                "id": "common_season05_02_r02"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "dp",
+                    "value": 25000
+                },
+                "id": "common_season05_02_r03"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "background",
+                    "value": "BGChallengeD02"
+                },
+                "id": "common_season05_02_r04"
+            }
+        ],
+        "gauge": {
+            "type": 1,
+            "values": {
+                "decrypted": 1000,
+                "received": -10000,
+                "lost": -100000
+            }
+        },
+        "unlockTag": {}
+    },
+    {
+        "id": "common_season05_03",
+        "level": 3,
+        "type": 0,
+        "borders": [
+            200000,
+            600000
+        ],
+        "starBorders": [
+            200000,
+            600000
+        ],
+        "untilTime": 0,
+        "playCostType": "dp",
+        "cost": 2000,
+        "charts": [
+            "s/karappononfiction/invaded",
+            "s/yokyuumi/invaded",
+            "s/hydra/invaded",
+            "s/yosakuramautokikara/massive"
+        ],
+        "rewards": [
+            {
+                "star": 1,
+                "reward": {
+                    "type": "title",
+                    "value": "NChallengeD03"
+                },
+                "id": "common_season05_03_r01"
+            },
+            {
+                "star": 2,
+                "reward": {
+                    "type": "dp",
+                    "value": 25000
+                },
+                "id": "common_season05_03_r02"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "dp",
+                    "value": 25000
+                },
+                "id": "common_season05_03_r03"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "background",
+                    "value": "BGChallengeD03"
+                },
+                "id": "common_season05_03_r04"
+            }
+        ],
+        "gauge": {
+            "type": 1,
+            "values": {
+                "decrypted": 1000,
+                "received": -10000,
+                "lost": -100000
+            }
+        },
+        "unlockTag": {}
+    },
+    {
+        "id": "common_season05_04",
+        "level": 4,
+        "type": 0,
+        "borders": [
+            200000,
+            600000
+        ],
+        "starBorders": [
+            200000,
+            600000
+        ],
+        "untilTime": 0,
+        "playCostType": "dp",
+        "cost": 2000,
+        "charts": [
+            "s/spellofchaos/invaded",
+            "s/synthesis/invaded",
+            "s/orfevre/massive",
+            "s/vezzelix/massive"
+        ],
+        "rewards": [
+            {
+                "star": 1,
+                "reward": {
+                    "type": "title",
+                    "value": "NChallengeD04"
+                },
+                "id": "common_season05_04_r01"
+            },
+            {
+                "star": 2,
+                "reward": {
+                    "type": "dp",
+                    "value": 25000
+                },
+                "id": "common_season05_04_r02"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "dp",
+                    "value": 25000
+                },
+                "id": "common_season05_04_r03"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "background",
+                    "value": "BGChallengeD04"
+                },
+                "id": "common_season05_04_r04"
+            }
+        ],
+        "gauge": {
+            "type": 1,
+            "values": {
+                "decrypted": 1000,
+                "received": -10000,
+                "lost": -100000
+            }
+        },
+        "unlockTag": {}
+    },
+    {
+        "id": "common_season05_05",
+        "level": 5,
+        "type": 0,
+        "borders": [
+            200000,
+            600000
+        ],
+        "starBorders": [
+            200000,
+            600000
+        ],
+        "untilTime": 0,
+        "playCostType": "dp",
+        "cost": 5000,
+        "charts": [
+            "s/invertedparadise/invaded",
+            "s/roadtostarlightz/massive",
+            "s/kiunoayame/massive",
+            "s/gloomyflash/massive"
+        ],
+        "rewards": [
+            {
+                "star": 1,
+                "reward": {
+                    "type": "title",
+                    "value": "BChallengeD05"
+                },
+                "id": "common_season05_05_r01"
+            },
+            {
+                "star": 2,
+                "reward": {
+                    "type": "dp",
+                    "value": 50000
+                },
+                "id": "common_season05_05_r02"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "dp",
+                    "value": 100000
+                },
+                "id": "common_season05_05_r03"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "background",
+                    "value": "BGChallengeD05"
+                },
+                "id": "common_season05_05_r04"
+            }
+        ],
+        "gauge": {
+            "type": 1,
+            "values": {
+                "decrypted": 1000,
+                "received": -10000,
+                "lost": -100000
+            }
+        },
+        "unlockTag": {}
+    },
+    {
+        "id": "common_season05_06",
+        "level": 6,
+        "type": 0,
+        "borders": [
+            200000,
+            600000
+        ],
+        "starBorders": [
+            200000,
+            600000
+        ],
+        "untilTime": 0,
+        "playCostType": "dp",
+        "cost": 5000,
+        "charts": [
+            "s/turningpoint/massive",
+            "s/luminescence/massive",
+            "s/overflow/massive",
+            "s/lookingforstella/massive"
+        ],
+        "rewards": [
+            {
+                "star": 1,
+                "reward": {
+                    "type": "title",
+                    "value": "BChallengeD06"
+                },
+                "id": "common_season05_06_r01"
+            },
+            {
+                "star": 2,
+                "reward": {
+                    "type": "dp",
+                    "value": 50000
+                },
+                "id": "common_season05_06_r02"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "dp",
+                    "value": 100000
+                },
+                "id": "common_season05_06_r03"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "background",
+                    "value": "BGChallengeD06"
+                },
+                "id": "common_season05_06_r04"
+            }
+        ],
+        "gauge": {
+            "type": 1,
+            "values": {
+                "decrypted": 1000,
+                "received": -10000,
+                "lost": -100000
+            }
+        },
+        "unlockTag": {}
+    },
+    {
+        "id": "common_season05_07",
+        "level": 7,
+        "type": 0,
+        "borders": [
+            200000,
+            600000
+        ],
+        "starBorders": [
+            200000,
+            600000
+        ],
+        "untilTime": 0,
+        "playCostType": "dp",
+        "cost": 5000,
+        "charts": [
+            "s/tenq/massive",
+            "s/crossray/massive",
+            "s/cunrg/massive",
+            "s/verreta/massive"
+        ],
+        "rewards": [
+            {
+                "star": 1,
+                "reward": {
+                    "type": "title",
+                    "value": "BChallengeD07"
+                },
+                "id": "common_season05_07_r01"
+            },
+            {
+                "star": 2,
+                "reward": {
+                    "type": "dp",
+                    "value": 50000
+                },
+                "id": "common_season05_07_r02"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "dp",
+                    "value": 100000
+                },
+                "id": "common_season05_07_r03"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "background",
+                    "value": "BGChallengeD07"
+                },
+                "id": "common_season05_07_r04"
+            }
+        ],
+        "gauge": {
+            "type": 1,
+            "values": {
+                "decrypted": 1000,
+                "received": -10000,
+                "lost": -100000
+            }
+        },
+        "unlockTag": {}
+    },
+    {
+        "id": "common_season05_08",
+        "level": 8,
+        "type": 0,
+        "borders": [
+            200000,
+            600000
+        ],
+        "starBorders": [
+            200000,
+            600000
+        ],
+        "untilTime": 0,
+        "playCostType": "dp",
+        "cost": 10000,
+        "charts": [
+            "s/permutation/massive",
+            "s/noscope/massive",
+            "s/artificialintelligence/massive",
+            "s/cloudbuster/massive"
+        ],
+        "rewards": [
+            {
+                "star": 1,
+                "reward": {
+                    "type": "title",
+                    "value": "SChallengeD08"
+                },
+                "id": "common_season05_08_r01"
+            },
+            {
+                "star": 2,
+                "reward": {
+                    "type": "dp",
+                    "value": 100000
+                },
+                "id": "common_season05_08_r02"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "dp",
+                    "value": 200000
+                },
+                "id": "common_season05_08_r03"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "background",
+                    "value": "BGChallengeD08"
+                },
+                "id": "common_season05_08_r04"
+            }
+        ],
+        "gauge": {
+            "type": 1,
+            "values": {
+                "decrypted": 1000,
+                "received": -10000,
+                "lost": -100000
+            }
+        },
+        "unlockTag": {}
+    },
+    {
+        "id": "common_season05_09",
+        "level": 9,
+        "type": 0,
+        "borders": [
+            200000,
+            600000
+        ],
+        "starBorders": [
+            200000,
+            600000
+        ],
+        "untilTime": 0,
+        "playCostType": "dp",
+        "cost": 10000,
+        "charts": [
+            "s/timephasept1/massive",
+            "s/zangsongge/reboot",
+            "s/battleno1/massive",
+            "s/viyellasmelancholy/massive"
+        ],
+        "rewards": [
+            {
+                "star": 1,
+                "reward": {
+                    "type": "title",
+                    "value": "GChallengeD09"
+                },
+                "id": "common_season05_09_r01"
+            },
+            {
+                "star": 2,
+                "reward": {
+                    "type": "dp",
+                    "value": 100000
+                },
+                "id": "common_season05_09_r02"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "dp",
+                    "value": 200000
+                },
+                "id": "common_season05_09_r03"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "background",
+                    "value": "BGChallengeD09"
+                },
+                "id": "common_season05_09_r04"
+            }
+        ],
+        "gauge": {
+            "type": 1,
+            "values": {
+                "decrypted": 1000,
+                "received": -10000,
+                "lost": -100000
+            }
+        },
+        "unlockTag": {}
+    },
+    {
+        "id": "common_season05_10",
+        "level": 10,
+        "type": 0,
+        "borders": [
+            200000,
+            600000
+        ],
+        "starBorders": [
+            200000,
+            600000
+        ],
+        "untilTime": 0,
+        "playCostType": "dp",
+        "cost": 10000,
+        "charts": [
+            "s/secretmaneuvers/massive",
+            "s/stasis/massive",
+            "s/grandnebula/massive",
+            "s/zankyou404ddd/massive"
+        ],
+        "rewards": [
+            {
+                "star": 1,
+                "reward": {
+                    "type": "title",
+                    "value": "RChallengeD10"
+                },
+                "id": "common_season05_10_r01"
+            },
+            {
+                "star": 2,
+                "reward": {
+                    "type": "dp",
+                    "value": 100000
+                },
+                "id": "common_season05_10_r02"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "dp",
+                    "value": 200000
+                },
+                "id": "common_season05_10_r03"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "background",
+                    "value": "BGChallengeD10"
+                },
+                "id": "common_season05_10_r04"
+            }
+        ],
+        "gauge": {
+            "type": 1,
+            "values": {
+                "decrypted": 1000,
+                "received": -10000,
+                "lost": -100000
+            }
+        },
+        "unlockTag": {}
+    },
+    {
+        "id": "special_megarex_02",
+        "level": 0,
+        "type": 1,
+        "borders": [
+            200000,
+            600000
+        ],
+        "starBorders": [
+            200000,
+            600000
+        ],
+        "untilTime": 0,
+        "playCostType": "dp",
+        "cost": 1000,
+        "charts": [
+            "s/drasticgenerate/invaded",
+            "s/yuurei/invaded",
+            "s/fatalist/invaded",
+            "s/complexmind/invaded"
+        ],
+        "rewards": [
+            {
+                "star": 1,
+                "reward": {
+                    "type": "dp",
+                    "value": 50000
+                },
+                "id": "special_megarex_01_r01"
+            },
+            {
+                "star": 2,
+                "reward": {
+                    "type": "dp",
+                    "value": 100000
+                },
+                "id": "special_megarex_01_r02"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "background",
+                    "value": "BGChallengeMEGA175"
+                },
+                "id": "special_megarex_01_r03"
+            }
+        ],
+        "gauge": {
+            "type": 1,
+            "values": {
+                "decrypted": 1000,
+                "received": -10000,
+                "lost": -100000
+            }
+        },
+        "unlockTag": {
+            "package": [
+                "side15",
+                "side16"
+            ]
+        }
+    },
+    {
+        "id": "special_megarex_01",
+        "level": 0,
+        "type": 1,
+        "borders": [
+            200000,
+            600000
+        ],
+        "starBorders": [
+            200000,
+            600000
+        ],
+        "untilTime": 0,
+        "playCostType": "dp",
+        "cost": 1000,
+        "charts": [
+            "s/drasticgenerate/massive",
+            "s/yuurei/massive",
+            "s/fatalist/massive",
+            "s/complexmind/massive"
+        ],
+        "rewards": [
+            {
+                "star": 1,
+                "reward": {
+                    "type": "dp",
+                    "value": 50000
+                },
+                "id": "special_megarex_01_r01"
+            },
+            {
+                "star": 2,
+                "reward": {
+                    "type": "dp",
+                    "value": 100000
+                },
+                "id": "special_megarex_01_r02"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "background",
+                    "value": "BGChallengeMEGA175"
+                },
+                "id": "special_megarex_01_r03"
+            }
+        ],
+        "gauge": {
+            "type": 1,
+            "values": {
+                "decrypted": 1000,
+                "received": -10000,
+                "lost": -100000
+            }
+        },
+        "unlockTag": {
+            "package": [
+                "side15",
+                "side16"
+            ]
+        }
+    },
+    {
+        "id": "special_lanota_02",
+        "level": 0,
+        "type": 1,
+        "borders": [
+            200000,
+            600000
+        ],
+        "starBorders": [
+            200000,
+            600000
+        ],
+        "untilTime": 0,
+        "playCostType": "dp",
+        "cost": 1000,
+        "charts": [
+            "s/freysphilosophy/invaded",
+            "s/cyanine/invaded",
+            "s/stasis/invaded",
+            "s/wolvesstanding/invaded"
+        ],
+        "rewards": [
+            {
+                "star": 1,
+                "reward": {
+                    "type": "dp",
+                    "value": 50000
+                },
+                "id": "special_lanota_01_r01"
+            },
+            {
+                "star": 2,
+                "reward": {
+                    "type": "dp",
+                    "value": 100000
+                },
+                "id": "special_lanota_01_r02"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "background",
+                    "value": "BGChallengeAncientRhyme"
+                },
+                "id": "special_lanota_01_r03"
+            }
+        ],
+        "gauge": {
+            "type": 1,
+            "values": {
+                "decrypted": 1000,
+                "received": -10000,
+                "lost": -100000
+            }
+        },
+        "unlockTag": {
+            "package": [
+                "side17",
+                "side18"
+            ]
+        }
+    },
+    {
+        "id": "special_lanota_01",
+        "level": 0,
+        "type": 1,
+        "borders": [
+            200000,
+            600000
+        ],
+        "starBorders": [
+            200000,
+            600000
+        ],
+        "untilTime": 0,
+        "playCostType": "dp",
+        "cost": 1000,
+        "charts": [
+            "s/freysphilosophy/massive",
+            "s/cyanine/massive",
+            "s/stasis/massive",
+            "s/wolvesstanding/massive"
+        ],
+        "rewards": [
+            {
+                "star": 1,
+                "reward": {
+                    "type": "dp",
+                    "value": 50000
+                },
+                "id": "special_lanota_01_r01"
+            },
+            {
+                "star": 2,
+                "reward": {
+                    "type": "dp",
+                    "value": 100000
+                },
+                "id": "special_lanota_01_r02"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "background",
+                    "value": "BGChallengeAncientRhyme"
+                },
+                "id": "special_lanota_01_r03"
+            }
+        ],
+        "gauge": {
+            "type": 1,
+            "values": {
+                "decrypted": 1000,
+                "received": -10000,
+                "lost": -100000
+            }
+        },
+        "unlockTag": {
+            "package": [
+                "side17",
+                "side18"
+            ]
+        }
+    },
+    {
+        "id": "special_finding_hoppe_02",
+        "level": 0,
+        "type": 1,
+        "borders": [
+            200000,
+            600000
+        ],
+        "starBorders": [
+            200000,
+            600000
+        ],
+        "untilTime": 0,
+        "playCostType": "dp",
+        "cost": 1000,
+        "charts": [
+            "s/thepromisedland/invaded",
+            "s/heavenscage/invaded",
+            "s/secretillumination/invaded",
+            "s/galacticwarzone/invaded"
+        ],
+        "rewards": [
+            {
+                "star": 1,
+                "reward": {
+                    "type": "dp",
+                    "value": 50000
+                },
+                "id": "special_finding_hoppe_01_r01"
+            },
+            {
+                "star": 2,
+                "reward": {
+                    "type": "dp",
+                    "value": 100000
+                },
+                "id": "special_finding_hoppe_01_r02"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "background",
+                    "value": "BGChallengeFindingHoppe"
+                },
+                "id": "special_finding_hoppe_01_r03"
+            }
+        ],
+        "gauge": {
+            "type": 1,
+            "values": {
+                "decrypted": 1000,
+                "received": -10000,
+                "lost": -100000
+            }
+        },
+        "unlockTag": {
+            "package": [
+                "side20",
+                "side21"
+            ]
+        }
+    },
+    {
+        "id": "special_finding_hoppe_01",
+        "level": 0,
+        "type": 1,
+        "borders": [
+            200000,
+            600000
+        ],
+        "starBorders": [
+            200000,
+            600000
+        ],
+        "untilTime": 0,
+        "playCostType": "dp",
+        "cost": 1000,
+        "charts": [
+            "s/thepromisedland/massive",
+            "s/heavenscage/massive",
+            "s/secretillumination/massive",
+            "s/galacticwarzone/massive"
+        ],
+        "rewards": [
+            {
+                "star": 1,
+                "reward": {
+                    "type": "dp",
+                    "value": 50000
+                },
+                "id": "special_finding_hoppe_01_r01"
+            },
+            {
+                "star": 2,
+                "reward": {
+                    "type": "dp",
+                    "value": 100000
+                },
+                "id": "special_finding_hoppe_01_r02"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "background",
+                    "value": "BGChallengeFindingHoppe"
+                },
+                "id": "special_finding_hoppe_01_r03"
+            }
+        ],
+        "gauge": {
+            "type": 1,
+            "values": {
+                "decrypted": 1000,
+                "received": -10000,
+                "lost": -100000
+            }
+        },
+        "unlockTag": {
+            "package": [
+                "side20",
+                "side21"
+            ]
+        }
+    },
+    {
+        "id": "special_voez_02",
+        "level": 0,
+        "type": 1,
+        "borders": [
+            200000,
+            600000
+        ],
+        "starBorders": [
+            200000,
+            600000
+        ],
+        "untilTime": 0,
+        "playCostType": "dp",
+        "cost": 1000,
+        "charts": [
+            "s/flamedark/invaded",
+            "s/kimitomitasoranouta/invaded",
+            "s/praystation/invaded",
+            "s/owaritohajimarinooto/invaded"
+        ],
+        "rewards": [
+            {
+                "star": 1,
+                "reward": {
+                    "type": "dp",
+                    "value": 50000
+                },
+                "id": "special_voez_01_r01"
+            },
+            {
+                "star": 2,
+                "reward": {
+                    "type": "dp",
+                    "value": 100000
+                },
+                "id": "special_voez_01_r02"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "background",
+                    "value": "BGChallengeVoice4U"
+                },
+                "id": "special_voez_01_r03"
+            }
+        ],
+        "gauge": {
+            "type": 1,
+            "values": {
+                "decrypted": 1000,
+                "received": -10000,
+                "lost": -100000
+            }
+        },
+        "unlockTag": {
+            "package": [
+                "side24",
+                "side26"
+            ]
+        }
+    },
+    {
+        "id": "special_voez_01",
+        "level": 0,
+        "type": 1,
+        "borders": [
+            200000,
+            600000
+        ],
+        "starBorders": [
+            200000,
+            600000
+        ],
+        "untilTime": 0,
+        "playCostType": "dp",
+        "cost": 1000,
+        "charts": [
+            "s/flamedark/massive",
+            "s/kimitomitasoranouta/massive",
+            "s/praystation/massive",
+            "s/owaritohajimarinooto/massive"
+        ],
+        "rewards": [
+            {
+                "star": 1,
+                "reward": {
+                    "type": "dp",
+                    "value": 50000
+                },
+                "id": "special_voez_01_r01"
+            },
+            {
+                "star": 2,
+                "reward": {
+                    "type": "dp",
+                    "value": 100000
+                },
+                "id": "special_voez_01_r02"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "background",
+                    "value": "BGChallengeVoice4U"
+                },
+                "id": "special_voez_01_r03"
+            }
+        ],
+        "gauge": {
+            "type": 1,
+            "values": {
+                "decrypted": 1000,
+                "received": -10000,
+                "lost": -100000
+            }
+        },
+        "unlockTag": {
+            "package": [
+                "side24",
+                "side26"
+            ]
+        }
+    },
+    {
+        "id": "special_cytus2_02",
+        "level": 0,
+        "type": 1,
+        "borders": [
+            200000,
+            600000
+        ],
+        "starBorders": [
+            200000,
+            600000
+        ],
+        "untilTime": 0,
+        "playCostType": "dp",
+        "cost": 1000,
+        "charts": [
+            "s/thewholerest/invaded",
+            "s/hyouryuu/invaded",
+            "s/alexandriteonoken/invaded",
+            "s/hydra/invaded"
+        ],
+        "rewards": [
+            {
+                "star": 1,
+                "reward": {
+                    "type": "dp",
+                    "value": 50000
+                },
+                "id": "special_cytus2_01_r01"
+            },
+            {
+                "star": 2,
+                "reward": {
+                    "type": "dp",
+                    "value": 100000
+                },
+                "id": "special_cytus2_01_r02"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "background",
+                    "value": "BGChallengeCYTUS"
+                },
+                "id": "special_cytus2_01_r03"
+            }
+        ],
+        "gauge": {
+            "type": 1,
+            "values": {
+                "decrypted": 1000,
+                "received": -10000,
+                "lost": -100000
+            }
+        },
+        "unlockTag": {
+            "package": [
+                "side23",
+                "side25"
+            ]
+        }
+    },
+    {
+        "id": "special_cytus2_01",
+        "level": 0,
+        "type": 1,
+        "borders": [
+            200000,
+            600000
+        ],
+        "starBorders": [
+            200000,
+            600000
+        ],
+        "untilTime": 0,
+        "playCostType": "dp",
+        "cost": 1000,
+        "charts": [
+            "s/thewholerest/massive",
+            "s/hyouryuu/massive",
+            "s/alexandriteonoken/massive",
+            "s/hydra/massive"
+        ],
+        "rewards": [
+            {
+                "star": 1,
+                "reward": {
+                    "type": "dp",
+                    "value": 50000
+                },
+                "id": "special_cytus2_01_r01"
+            },
+            {
+                "star": 2,
+                "reward": {
+                    "type": "dp",
+                    "value": 100000
+                },
+                "id": "special_cytus2_01_r02"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "background",
+                    "value": "BGChallengeCYTUS"
+                },
+                "id": "special_cytus2_01_r03"
+            }
+        ],
+        "gauge": {
+            "type": 1,
+            "values": {
+                "decrypted": 1000,
+                "received": -10000,
+                "lost": -100000
+            }
+        },
+        "unlockTag": {
+            "package": [
+                "side23",
+                "side25"
+            ]
+        }
+    },
+    {
+        "id": "special_wacca_02",
+        "level": 0,
+        "type": 1,
+        "borders": [
+            200000,
+            600000
+        ],
+        "starBorders": [
+            200000,
+            600000
+        ],
+        "untilTime": 0,
+        "playCostType": "dp",
+        "cost": 1000,
+        "charts": [
+            "s/ephmr/invaded",
+            "s/dangeroooousjungle/invaded",
+            "s/dimensionhacker/invaded",
+            "s/crimsonemperor/invaded"
+        ],
+        "rewards": [
+            {
+                "star": 1,
+                "reward": {
+                    "type": "dp",
+                    "value": 50000
+                },
+                "id": "special_wacca_01_r01"
+            },
+            {
+                "star": 2,
+                "reward": {
+                    "type": "dp",
+                    "value": 100000
+                },
+                "id": "special_wacca_01_r02"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "background",
+                    "value": "BGChallengeWacca"
+                },
+                "id": "special_wacca_01_r03"
+            }
+        ],
+        "gauge": {
+            "type": 1,
+            "values": {
+                "decrypted": 1000,
+                "received": -10000,
+                "lost": -100000
+            }
+        },
+        "unlockTag": {
+            "package": [
+                "side10",
+                "side11",
+                "side28"
+            ]
+        }
+    },
+    {
+        "id": "special_wacca_01",
+        "level": 0,
+        "type": 1,
+        "borders": [
+            200000,
+            600000
+        ],
+        "starBorders": [
+            200000,
+            600000
+        ],
+        "untilTime": 0,
+        "playCostType": "dp",
+        "cost": 1000,
+        "charts": [
+            "s/ephmr/massive",
+            "s/dangeroooousjungle/massive",
+            "s/dimensionhacker/massive",
+            "s/crimsonemperor/massive"
+        ],
+        "rewards": [
+            {
+                "star": 1,
+                "reward": {
+                    "type": "dp",
+                    "value": 50000
+                },
+                "id": "special_wacca_01_r01"
+            },
+            {
+                "star": 2,
+                "reward": {
+                    "type": "dp",
+                    "value": 100000
+                },
+                "id": "special_wacca_01_r02"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "background",
+                    "value": "BGChallengeWacca"
+                },
+                "id": "special_wacca_01_r03"
+            }
+        ],
+        "gauge": {
+            "type": 1,
+            "values": {
+                "decrypted": 1000,
+                "received": -10000,
+                "lost": -100000
+            }
+        },
+        "unlockTag": {
+            "package": [
+                "side10",
+                "side11",
+                "side28"
+            ]
+        }
+    },
+    {
+        "id": "special_megarex2_02",
+        "level": 0,
+        "type": 1,
+        "borders": [
+            200000,
+            600000
+        ],
+        "starBorders": [
+            200000,
+            600000
+        ],
+        "untilTime": 0,
+        "playCostType": "dp",
+        "cost": 1000,
+        "charts": [
+            "s/pochittoreset/invaded",
+            "s/findmydream/invaded",
+            "s/lunaticcrazy/invaded",
+            "s/marionette/invaded"
+        ],
+        "rewards": [
+            {
+                "star": 1,
+                "reward": {
+                    "type": "dp",
+                    "value": 50000
+                },
+                "id": "special_megarex2_01_r01"
+            },
+            {
+                "star": 2,
+                "reward": {
+                    "type": "dp",
+                    "value": 100000
+                },
+                "id": "special_megarex2_01_r02"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "background",
+                    "value": "BGChallengeNotMEGA175"
+                },
+                "id": "special_megarex2_01_r03"
+            }
+        ],
+        "gauge": {
+            "type": 1,
+            "values": {
+                "decrypted": 1000,
+                "received": -10000,
+                "lost": -100000
+            }
+        },
+        "unlockTag": {
+            "package": [
+                "side33",
+                "side34"
+            ]
+        }
+    },
+    {
+        "id": "special_megarex2_01",
+        "level": 0,
+        "type": 1,
+        "borders": [
+            200000,
+            600000
+        ],
+        "starBorders": [
+            200000,
+            600000
+        ],
+        "untilTime": 0,
+        "playCostType": "dp",
+        "cost": 1000,
+        "charts": [
+            "s/pochittoreset/massive",
+            "s/findmydream/massive",
+            "s/lunaticcrazy/massive",
+            "s/marionette/massive"
+        ],
+        "rewards": [
+            {
+                "star": 1,
+                "reward": {
+                    "type": "dp",
+                    "value": 50000
+                },
+                "id": "special_megarex2_01_r01"
+            },
+            {
+                "star": 2,
+                "reward": {
+                    "type": "dp",
+                    "value": 100000
+                },
+                "id": "special_megarex2_01_r02"
+            },
+            {
+                "star": 3,
+                "reward": {
+                    "type": "background",
+                    "value": "BGChallengeNotMEGA175"
+                },
+                "id": "special_megarex2_01_r03"
+            }
+        ],
+        "gauge": {
+            "type": 1,
+            "values": {
+                "decrypted": 1000,
+                "received": -10000,
+                "lost": -100000
+            }
+        },
+        "unlockTag": {
+            "package": [
+                "side33",
+                "side34"
+            ]
+        }
+    }
+]
