@@ -50,8 +50,12 @@ server {
 
 ## 客户端包
 
-- 签名包：`C:\Users\Rico_\Desktop\范式起源\signed\Paradigm_Reboot_4.12.1_arcaxa-aligned-signed.apk`
-- SHA-256：`aa3711a7ed5d45fb12641ef246b798c27598eee58f5971ee5f25bcd5a2b2a07f`
+- HTTPS 签名包：`C:\Users\Rico_\Desktop\范式起源\signed\Paradigm_Reboot_4.12.1_arcaxa-aligned-signed.apk`
+  - SHA-256：`aa3711a7ed5d45fb12641ef246b798c27598eee58f5971ee5f25bcd5a2b2a07f`
+- HTTP 签名包（不带端口）：`C:\Users\Rico_\Desktop\范式起源\signed\Paradigm_Reboot_4.12.1_http-aligned-signed.apk`
+  - SHA-256：`b70b4eee72c4a9673cdb3bad4b9a781c10203a69cb9556b470cea075ef8144c8`
+  - 使用 HTTP 包时，服务端 `.env` 必须设 `PUBLIC_API_BASE=http://api.paradigm.arcaxa.xin`，
+    并让 80 端口反代到 3000/3002，且不要强制 301 到 HTTPS。
 - 包名：`com.tunergames.paradigm`；versionName `4.12.1`
 - keystore：`范式起源/tools/paradigm.keystore`，alias `paradigm`，密码 `paradigmpass`
 - API key：`paradigmapikey00`；对战 key：`paradigmbattle00`
@@ -112,7 +116,7 @@ RESEND_API_KEY=
 RESEND_FROM=Paradih <no-reply@paradigm.arcaxa.xin>
 MAIL_DEBUG=false
 
-PUBLIC_API_BASE=https://api.paradigm.arcaxa.xin
+PUBLIC_API_BASE=http://api.paradigm.arcaxa.xin
 HOTASSETS_ORIGIN=
 ```
 
