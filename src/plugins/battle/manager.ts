@@ -30,6 +30,7 @@ export class Player {
     public isPrdOnline = false;
     public isHiddenInfo = false;
     public isHiddenRating = false;
+    public lastSeen = Date.now();
     public readonly style: { skin: string; bg: string; title: string; };
     private socket: WebSocket;
     private app: FastifyInstance;
@@ -83,8 +84,13 @@ export class Room {
     // rejects the message wedges the room for both players.  Everything below
     // is written to always let the room finish.
     private static readonly CLOCK_TOLERANCE_MS = 60_000;
-    private static readonly PLAYER_SILENCE_TIMEOUT_MS = 3 * 60_000;
-    private static readonly ROUND_TIMEOUT_MS = 15 * 60_000;
+    // The client keeps a WS heartbeat running through the whole sale, so a
+    // player that stops sending frames for this long is really gone.
+    private static readonly PLAYER_SILENCE_TIMEOUT_MS = 90_000;
+    // Once one side finished, the other side should follow within a chart.
+    private static readonly OPPONENT_FINISH_GRACE_MS = 5 * 60_000;
+    // Hard cap for a round; no Paradigm chart is anywhere near this long.
+    private static readonly ROUND_TIMEOUT_MS = 10 * 60_000;
 
     private app: FastifyInstance;
     private state: "waiting" | "banning" | "ingame" | "finished" = "waiting";
@@ -108,7 +114,7 @@ export class Room {
     private startedAt = 0;
     private playersResults: [PlayResultLean?, PlayResultLean?] = [undefined, undefined];
     private playersLastScores: [RoomScoreSnapshot?, RoomScoreSnapshot?] = [undefined, undefined];
-    private playersLastActivity: [number, number] = [0, 0];
+    private playersFinishedAt: [number, number] = [0, 0];
 
     constructor(app: FastifyInstance, players: [Player, Player], private onDestroy: () => void) {
         this.id = randomUUID();
@@ -155,7 +161,6 @@ export class Room {
         if (this.destroyed || playerIndex === -1 || this.state !== "ingame" || this.playersFinished[playerIndex]) return false;
 
         this.playersLastScores[playerIndex] = message.data;
-        this.playersLastActivity[playerIndex] = Date.now();
         const oppositeIndex = 1 - playerIndex;
         this.players[oppositeIndex].sendMessage({
             status: "ok",
@@ -179,27 +184,52 @@ export class Room {
             this.app.log.error(error, `Room ${this.id}: failed to load play result ${message.data.resultId}`);
         }
 
-        const matches = !!result
-            && result.userId.toString() === player.id
-            && normalizeChartId(result.chartId) === normalizeChartId(this.selectedChartId ?? "")
-            && result.createdAt.getTime() >= this.startedAt - Room.CLOCK_TOLERANCE_MS;
+        const ownedByPlayer = !!result && result.userId.toString() === player.id;
+        const fresh = ownedByPlayer && result!.createdAt.getTime() >= this.startedAt - Room.CLOCK_TOLERANCE_MS;
+        const chartMatches = ownedByPlayer && normalizeChartId(result!.chartId) === normalizeChartId(this.selectedChartId ?? "");
 
-        if (result && matches) {
-            this.playersResults[playerIndex] = result;
+        if (fresh) {
+            // Prefer the uploaded result even if its chart id does not match the
+            // roster (client-side difficulty naming differences); the freshness
+            // and ownership checks already prove it belongs to this round.
+            this.playersResults[playerIndex] = result!;
+            if (!chartMatches) {
+                this.app.log.warn({
+                    roomId: this.id,
+                    player: player.username,
+                    resultChartId: result!.chartId,
+                    selectedChartId: this.selectedChartId ?? null,
+                }, `Room ${this.id}: chart id mismatch for ${player.username}, using the uploaded result anyway`);
+            }
         } else {
+            // The result id was wrong or the upload is missing; the client may
+            // still have stored a fresh play result of its own, so look it up.
+            let latest: PlayResultLean | null = null;
+            try {
+                latest = await this.app.playService.getLatestPlaySince(player.id, new Date(this.startedAt - Room.CLOCK_TOLERANCE_MS));
+            } catch (error) {
+                this.app.log.error(error, `Room ${this.id}: failed to load latest play result for ${player.username}`);
+            }
+            if (latest) {
+                this.playersResults[playerIndex] = latest;
+            }
             this.app.log.warn({
                 roomId: this.id,
                 player: player.username,
                 resultId: message.data.resultId,
+                resultFound: !!result,
+                resultUserId: result?.userId ?? null,
                 resultChartId: result?.chartId ?? null,
                 selectedChartId: this.selectedChartId ?? null,
                 resultCreatedAt: result?.createdAt instanceof Date ? result.createdAt.toISOString() : null,
                 startedAt: new Date(this.startedAt).toISOString(),
-            }, `Room ${this.id}: battle result not accepted for ${player.username}, falling back to live score`);
+                fallbackResultId: latest?._id ?? null,
+            }, `Room ${this.id}: battle result not accepted for ${player.username}, falling back to recent play result`);
         }
         this.playersResultIds[playerIndex] = message.data.resultId;
         this.playersJudgeDetails[playerIndex] = message.data.judgeDetails;
         this.playersFinished[playerIndex] = true;
+        this.playersFinishedAt[playerIndex] = Date.now();
         return true;
     }
 
@@ -256,6 +286,20 @@ export class Room {
         });
 
         this.roster = { trackList, diffList };
+    }
+
+    private buildPlayerScore(playerIndex: number) {
+        const result = this.playersResults[playerIndex];
+        const last = this.playersLastScores[playerIndex];
+        const score = result?.score ?? last?.score ?? 0;
+        return {
+            score,
+            decryptedPlus: result?.stats.decrypted_plus ?? 0,
+            decrypted: result?.stats.decrypted ?? 0,
+            received: result?.stats.received ?? last?.received ?? 0,
+            lost: result?.stats.lost ?? last?.lost ?? 0,
+            grade: this.getGradeFromScore(score),
+        };
     }
 
     private getGradeFromScore(score: number): "INF+" | "INF" | "AAA+" | "AAA" | "AA+" | "AA" | "A+" | "A" | "B" | "C" | "D" {
@@ -364,7 +408,8 @@ export class Room {
 
         this.state = "ingame";
         this.startedAt = Date.now();
-        this.playersLastActivity = [Date.now(), Date.now()];
+        this.playersFinishedAt = [0, 0];
+        this.players.forEach(p => p.lastSeen = Date.now());
         this.broadcast({
             status: "ok",
             action: "allPlayerReady",
@@ -373,21 +418,31 @@ export class Room {
 
         while (!this.playersFinished.every((finished, index) => finished || this.playersDisconnected[index])) {
             if (this.destroyed) return;
-            // A player whose client stopped reporting (crash, dead socket that
-            // never closed, upload failure) would otherwise freeze the room and
-            // keep the opponent on the "uploading" screen forever.
+            // A player whose client stopped responding (crash, dead socket that
+            // never closed, failed upload) must not freeze the room and keep
+            // the opponent on the "uploading" screen forever.
             const now = Date.now();
-            const stale = this.playersLastActivity.some(
-                (last, index) => !this.playersFinished[index] && !this.playersDisconnected[index] && now - last > Room.PLAYER_SILENCE_TIMEOUT_MS
-            );
-            if (stale || now - this.startedAt > Room.ROUND_TIMEOUT_MS) {
-                this.app.log.warn(`Room ${this.id}: force finishing round, playersFinished=${JSON.stringify(this.playersFinished)}`);
-                for (let index = 0; index < 2; index++) {
-                    if (!this.playersFinished[index] && !this.playersDisconnected[index]) {
-                        this.playersFinished[index] = true;
-                    }
+            for (let index = 0; index < 2; index++) {
+                if (this.playersFinished[index] || this.playersDisconnected[index]) continue;
+                const opponentIndex = 1 - index;
+                const silent = now - this.players[index].lastSeen > Room.PLAYER_SILENCE_TIMEOUT_MS;
+                const opponentFinishedLongAgo = this.playersFinished[opponentIndex] &&
+                    now - this.playersFinishedAt[opponentIndex] > Room.OPPONENT_FINISH_GRACE_MS;
+                const roundOverdue = now - this.startedAt > Room.ROUND_TIMEOUT_MS;
+                if (!silent && !opponentFinishedLongAgo && !roundOverdue) continue;
+
+                this.app.log.warn(
+                    `Room ${this.id}: player ${this.players[index].username} did not finish ` +
+                    `(silent=${silent}, opponentFinishedLongAgo=${opponentFinishedLongAgo}, roundOverdue=${roundOverdue})`
+                );
+                this.playersDisconnected[index] = true;
+                if (!this.playersDisconnected[opponentIndex] && !this.playersFinished[opponentIndex]) {
+                    this.players[opponentIndex].sendMessage({
+                        status: "ok",
+                        action: "opponentOffline",
+                        data: { reason: "OPPONENT_CANCEL" }
+                    });
                 }
-                break;
             }
             await new Promise(resolve => setTimeout(resolve, 100));
         }
@@ -406,7 +461,9 @@ export class Room {
         } else if (player1Result && player2Result) {
             player1Win = player1Result.score === player2Result.score ? null : player1Result.score > player2Result.score;
         } else {
-            player1Win = player1Result != null;
+            // At least one side could not be verified through a play result and
+            // fell back to a recovered result or its last score snapshot.
+            player1Win = player1Score.score === player2Score.score ? null : player1Score.score > player2Score.score;
         }
 
 

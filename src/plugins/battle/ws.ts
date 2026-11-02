@@ -45,6 +45,7 @@ const battleWs: FastifyPluginAsync = async (app) => {
             processing = processing.then(async () => {
                 try {
                     if (socket.readyState !== 1) return;
+                    if (player) player.lastSeen = Date.now();
                     const message: unknown = JSON.parse(app.decryptPara(Buffer.from(msg.toString(), "base64")));
                     if (!isClientMessage(message)) return;
                     const acknowledge = () => {

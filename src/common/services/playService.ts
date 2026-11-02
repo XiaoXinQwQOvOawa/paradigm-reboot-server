@@ -22,6 +22,13 @@ export function buildPlayService(app: FastifyInstance) {
             return await PlayResult.findOne({ _id: playId }).lean();
         },
 
+        async getLatestPlaySince(userId: string, since: Date): Promise<PlayResultLean | null> {
+            return await PlayResult.findOne({
+                userId,
+                createdAt: { $gte: since },
+            }).sort({ createdAt: -1 }).lean();
+        },
+
         async getChartPlays(
             user: UserDoc,
             chartId: string,
