@@ -29,7 +29,10 @@ export function buildMailService(app: FastifyInstance) {
 
         async getUnreadMails(user: UserDoc): Promise<MailDoc[]> {
             const mails: MailDoc[] = await this.getMails(user);
-            return mails.filter((mail: MailDoc) => !user.mailsRead.includes(mail.id));
+            // Favorited mails are kept forever, so they must never drive the
+            // "you have unread mail" state.
+            return mails.filter((mail: MailDoc) =>
+                !user.mailsRead.includes(mail.id) && !user.mailsFavorite.includes(mail.id));
         },
 
         async getMailItems(user: UserDoc, mailId: string): Promise<{ type: string, count: number, id: string }[] | null> {
@@ -128,6 +131,13 @@ export function buildMailService(app: FastifyInstance) {
         },
 
         // Gameplay-related mails
+        async ensureStormyRageMail(user: UserDoc): Promise<void> {
+            const save = await app.userSaveService.getSave(user);
+            if (Number(save.data.get("/sp/storm_rage_mail")) == 1) {
+                await this.gameplaySendStormyRageMail(user);
+            }
+        },
+
         async gameplaySendStormyRageMail(user: UserDoc): Promise<void> {
             const existingMail = await Mail.findOne({
                 sender: "The Storm",

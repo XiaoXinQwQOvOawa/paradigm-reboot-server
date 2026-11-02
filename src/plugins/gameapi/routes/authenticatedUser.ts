@@ -126,11 +126,9 @@ const authenticatedUserRoutes: FastifyPluginAsync = async (app) => {
             }
 
             const userSave = await app.userSaveService.getSave(request.user);
-            // We implemented mail later on, so check if user has stormy rage flag
-            const stormyRageFlag = userSave.data.get("/sp/storm_rage_mail");
-            if (stormyRageFlag == 1) {
-                await app.mailService.gameplaySendStormyRageMail(request.user);
-            }
+            // We implemented mail later on, so make sure the Stormy Rage
+            // background mail exists for saves that already have the flag.
+            await app.mailService.ensureStormyRageMail(request.user);
 
             // Force unlock GIGANTOMACHINA RBT chart
             const gigantomachinaTrackUnlockFlag = userSave.data.get("/trackunlock/s/gigantomachina");
@@ -182,6 +180,38 @@ const authenticatedUserRoutes: FastifyPluginAsync = async (app) => {
             for (const song of app.gameDataService.getSongs()) {
                 for (const chartConst of Object.values(song.charts)) {
                     highestRating = Math.max(highestRating, Math.floor((chartConst + 1) * 1000 + 0.00002));
+                }
+            }
+
+            // The client replays its "new collectible" dialogs for every style
+            // still flagged is_new, and its read_style acknowledgement does not
+            // always clear them all. Snapshot the flags for this response, then
+            // clear them server-side so each collectible only pops on the first
+            // login after it was granted instead of on every login.
+            const styleList = {
+                title: request.user.owned.titles.map((item) => {
+                    return {
+                        get_time: item.acquiredAt.getTime() / 1000,
+                        id: item.id,
+                        is_new: item.new,
+                    };
+                }),
+                background: request.user.owned.backgrounds.map((item) => {
+                    return {
+                        get_time: item.acquiredAt.getTime() / 1000,
+                        id: item.id,
+                        is_new: item.new,
+                    };
+                }),
+            };
+            for (const item of request.user.owned.titles) {
+                if (item.new) {
+                    await app.userService.setHasReadOwnedItem(request.user, "titles", item.id);
+                }
+            }
+            for (const item of request.user.owned.backgrounds) {
+                if (item.new) {
+                    await app.userService.setHasReadOwnedItem(request.user, "backgrounds", item.id);
                 }
             }
 
@@ -270,22 +300,7 @@ const authenticatedUserRoutes: FastifyPluginAsync = async (app) => {
                             };
                         }
                     )) : [],
-                style_list: {
-                    title: request.user.owned.titles.map((item) => {
-                        return {
-                            get_time: item.acquiredAt.getTime() / 1000,
-                            id: item.id,
-                            is_new: item.new,
-                        };
-                    }),
-                    background: request.user.owned.backgrounds.map((item) => {
-                        return {
-                            get_time: item.acquiredAt.getTime() / 1000,
-                            id: item.id,
-                            is_new: item.new,
-                        };
-                    }),
-                },
+                style_list: styleList,
                 purchase_list: purchasesList,
 
                 po_b50: {
@@ -314,6 +329,10 @@ const authenticatedUserRoutes: FastifyPluginAsync = async (app) => {
             if (request.user.currentRankSession != "") {
                 await app.userService.setRankSession(request.user, "");
             }
+
+            // Self-heal the Stormy Rage background mail, otherwise the client
+            // never gets the item required to reveal the hidden track.
+            await app.mailService.ensureStormyRageMail(request.user);
 
             const now = Math.floor(Date.now() / 1000);
             let paradigmOnlineActive = false;
@@ -545,6 +564,8 @@ const authenticatedUserRoutes: FastifyPluginAsync = async (app) => {
             if (!request.user) {
                 return { status: "failed", code: "USER_NOT_FOUND" };
             }
+
+            await app.mailService.ensureStormyRageMail(request.user);
 
             const mails = await app.mailService.getMails(request.user);
             const mailsResponse = [];
@@ -801,13 +822,11 @@ const authenticatedUserRoutes: FastifyPluginAsync = async (app) => {
                 !Array.isArray(body?.style_list) ||
                 !body.style_list.every(
                     (item): item is {
-                        style_type: "title" | "background";
+                        style_type?: unknown;
                         style_id: string;
                     } =>
                         !!item &&
                         typeof item === "object" &&
-                        ((item as { style_type?: unknown }).style_type === "title" ||
-                            (item as { style_type?: unknown }).style_type === "background") &&
                         typeof (item as { style_id?: unknown }).style_id === "string",
                 )
             ) {
@@ -815,8 +834,17 @@ const authenticatedUserRoutes: FastifyPluginAsync = async (app) => {
             }
 
             for (const item of body.style_list) {
-                const actualStyleType = item.style_type == "title" ? "titles" : "backgrounds";
-                await app.userService.setHasReadOwnedItem(request.user, actualStyleType, item.style_id);
+                // The client derives style_type from its own achievement table
+                // and can mislabel an id (or send "skin"), which used to fail
+                // the whole acknowledgement and leave every collectible
+                // flagged new forever. Accept anything, and clear the flag
+                // wherever the id actually lives.
+                const typeText = typeof item.style_type === "string" ? item.style_type.toLowerCase() : "";
+                if (!typeText.startsWith("title") && !typeText.startsWith("background")) {
+                    continue;
+                }
+                await app.userService.setHasReadOwnedItem(request.user, "titles", item.style_id);
+                await app.userService.setHasReadOwnedItem(request.user, "backgrounds", item.style_id);
             }
 
             return { status: "OK" };

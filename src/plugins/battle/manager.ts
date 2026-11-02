@@ -4,6 +4,22 @@ import { randomUUID } from "crypto";
 import { ClientBanChartMessage, ClientDonePlayingMessage, ClientUpdateScoreMessage, ServerMessage } from "./types";
 import type { PlayResultLean } from "../../common/models/PlayResult";
 
+export interface RoomScoreSnapshot {
+    score: number;
+    totalNote: number;
+    near: number;
+    received: number;
+    lost: number;
+    hasMiss: boolean;
+}
+
+// Chart ids are compared case-insensitively: the client composes them from its
+// own difficulty-name table and has been observed to disagree in casing with
+// the roster the server generated.
+function normalizeChartId(chartId: string): string {
+    return chartId.trim().toLowerCase();
+}
+
 export class Player {
     public readonly id: string;
     public readonly username: string;
@@ -58,7 +74,17 @@ export class Player {
 
 export class Room {
     public readonly id: string;
-    public players: [Player, Player];
+    players: [Player, Player];
+
+    // The 4.12 client sends donePlaying with the resultId of its
+    // /play/upload_result submission and locks its result screen on
+    // "uploading" until the room answers gameOver.  It only retries three
+    // times (800 ms apart), so a strict server-side validation that silently
+    // rejects the message wedges the room for both players.  Everything below
+    // is written to always let the room finish.
+    private static readonly CLOCK_TOLERANCE_MS = 60_000;
+    private static readonly PLAYER_SILENCE_TIMEOUT_MS = 3 * 60_000;
+    private static readonly ROUND_TIMEOUT_MS = 15 * 60_000;
 
     private app: FastifyInstance;
     private state: "waiting" | "banning" | "ingame" | "finished" = "waiting";
@@ -81,6 +107,8 @@ export class Room {
     private selectedChartId?: string;
     private startedAt = 0;
     private playersResults: [PlayResultLean?, PlayResultLean?] = [undefined, undefined];
+    private playersLastScores: [RoomScoreSnapshot?, RoomScoreSnapshot?] = [undefined, undefined];
+    private playersLastActivity: [number, number] = [0, 0];
 
     constructor(app: FastifyInstance, players: [Player, Player], private onDestroy: () => void) {
         this.id = randomUUID();
@@ -126,6 +154,8 @@ export class Room {
         const playerIndex = this.getPlayerIndex(player);
         if (this.destroyed || playerIndex === -1 || this.state !== "ingame" || this.playersFinished[playerIndex]) return false;
 
+        this.playersLastScores[playerIndex] = message.data;
+        this.playersLastActivity[playerIndex] = Date.now();
         const oppositeIndex = 1 - playerIndex;
         this.players[oppositeIndex].sendMessage({
             status: "ok",
@@ -141,13 +171,34 @@ export class Room {
         if (this.playersFinished[playerIndex]) {
             return this.playersResultIds[playerIndex] === message.data.resultId;
         }
-        const result = await this.app.playService.getChartPlayByOnlyId(message.data.resultId);
-        if (!result || result.userId.toString() !== player.id || this.destroyed || this.playersDisconnected[playerIndex] || this.state !== "ingame" ||
-            result.chartId !== this.selectedChartId || result.createdAt.getTime() < this.startedAt) return false;
 
+        let result: PlayResultLean | null = null;
+        try {
+            result = await this.app.playService.getChartPlayByOnlyId(message.data.resultId);
+        } catch (error) {
+            this.app.log.error(error, `Room ${this.id}: failed to load play result ${message.data.resultId}`);
+        }
+
+        const matches = !!result
+            && result.userId.toString() === player.id
+            && normalizeChartId(result.chartId) === normalizeChartId(this.selectedChartId ?? "")
+            && result.createdAt.getTime() >= this.startedAt - Room.CLOCK_TOLERANCE_MS;
+
+        if (result && matches) {
+            this.playersResults[playerIndex] = result;
+        } else {
+            this.app.log.warn({
+                roomId: this.id,
+                player: player.username,
+                resultId: message.data.resultId,
+                resultChartId: result?.chartId ?? null,
+                selectedChartId: this.selectedChartId ?? null,
+                resultCreatedAt: result?.createdAt instanceof Date ? result.createdAt.toISOString() : null,
+                startedAt: new Date(this.startedAt).toISOString(),
+            }, `Room ${this.id}: battle result not accepted for ${player.username}, falling back to live score`);
+        }
         this.playersResultIds[playerIndex] = message.data.resultId;
         this.playersJudgeDetails[playerIndex] = message.data.judgeDetails;
-        this.playersResults[playerIndex] = result;
         this.playersFinished[playerIndex] = true;
         return true;
     }
@@ -313,6 +364,7 @@ export class Room {
 
         this.state = "ingame";
         this.startedAt = Date.now();
+        this.playersLastActivity = [Date.now(), Date.now()];
         this.broadcast({
             status: "ok",
             action: "allPlayerReady",
@@ -321,31 +373,32 @@ export class Room {
 
         while (!this.playersFinished.every((finished, index) => finished || this.playersDisconnected[index])) {
             if (this.destroyed) return;
+            // A player whose client stopped reporting (crash, dead socket that
+            // never closed, upload failure) would otherwise freeze the room and
+            // keep the opponent on the "uploading" screen forever.
+            const now = Date.now();
+            const stale = this.playersLastActivity.some(
+                (last, index) => !this.playersFinished[index] && !this.playersDisconnected[index] && now - last > Room.PLAYER_SILENCE_TIMEOUT_MS
+            );
+            if (stale || now - this.startedAt > Room.ROUND_TIMEOUT_MS) {
+                this.app.log.warn(`Room ${this.id}: force finishing round, playersFinished=${JSON.stringify(this.playersFinished)}`);
+                for (let index = 0; index < 2; index++) {
+                    if (!this.playersFinished[index] && !this.playersDisconnected[index]) {
+                        this.playersFinished[index] = true;
+                    }
+                }
+                break;
+            }
             await new Promise(resolve => setTimeout(resolve, 100));
         }
         if (this.destroyed) return;
 
         this.state = "finished";
 
-        const [player1, player2] = this.players;
         const [player1Result, player2Result] = this.playersResults;
-
-        const player1Score = {
-            score: player1Result?.score ?? 0,
-            decryptedPlus: player1Result?.stats.decrypted_plus ?? 0,
-            decrypted: player1Result?.stats.decrypted ?? 0,
-            received: player1Result?.stats.received ?? 0,
-            lost: player1Result?.stats.lost ?? 0,
-            grade: this.getGradeFromScore(player1Result?.score ?? 0),
-        };
-        const player2Score = {
-            score: player2Result?.score ?? 0,
-            decryptedPlus: player2Result?.stats.decrypted_plus ?? 0,
-            decrypted: player2Result?.stats.decrypted ?? 0,
-            received: player2Result?.stats.received ?? 0,
-            lost: player2Result?.stats.lost ?? 0,
-            grade: this.getGradeFromScore(player2Result?.score ?? 0),
-        };
+        const player1Score = this.buildPlayerScore(0);
+        const player2Score = this.buildPlayerScore(1);
+        const [player1, player2] = this.players;
 
         let player1Win: boolean | null = false;
         if (this.playersDisconnected[0] !== this.playersDisconnected[1]) {

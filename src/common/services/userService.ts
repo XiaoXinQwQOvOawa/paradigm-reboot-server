@@ -208,12 +208,15 @@ export function buildUserService(app: FastifyInstance) {
         },
 
         async setMailFavorite(user: UserDoc, mailId: string, favorite: boolean) {
+            // A mail the player chose to keep is by definition a seen mail,
+            // otherwise it would keep counting as unread forever.
             const update = favorite
-                ? { $addToSet: { mailsFavorite: mailId } }
+                ? { $addToSet: { mailsFavorite: mailId, mailsRead: mailId } }
                 : { $pull: { mailsFavorite: mailId } };
             const result = await User.findByIdAndUpdate(user._id, update, { new: true });
             if (result) {
                 user.mailsFavorite = result.mailsFavorite;
+                user.mailsRead = result.mailsRead;
             }
         },
 
