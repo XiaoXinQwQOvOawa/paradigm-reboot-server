@@ -229,7 +229,7 @@ function user_display_name(array $user): string
     return $name !== '' ? $name : '未命名玩家';
 }
 
-/** 游戏内的 #编号（usernameCode），用作网站上的 UID 展示。 */
+/** 游戏内的全服 #编号（usernameCode），按注册顺序分配，用作网站上的 UID 展示。 */
 function user_uid_label(array $user): string
 {
     $code = (int)($user['usernameCode'] ?? 0);
@@ -390,6 +390,27 @@ function user_is_admin(array $user): bool
 
 /* ============================ 注册 / 密码 / 用户名 ============================ */
 
+/** 全服下一个 UID，按注册顺序递增（username_code 是 AUTO_INCREMENT）。 */
+function user_next_uid_code(PDO $db): int
+{
+    $row = $db->query(
+        "SELECT AUTO_INCREMENT AS next_code FROM information_schema.TABLES
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users'"
+    )->fetch();
+    $code = (int)($row['next_code'] ?? 0);
+    if ($code > 0) {
+        return $code;
+    }
+    return (int)$db->query('SELECT COALESCE(MAX(username_code), 0) + 1 FROM users')->fetchColumn();
+}
+
+function user_is_duplicate_uid_code(Throwable $error): bool
+{
+    return $error instanceof PDOException
+        && (int)($error->errorInfo[1] ?? 0) === 1062
+        && str_contains((string)($error->errorInfo[2] ?? $error->getMessage()), 'uq_users_username_code');
+}
+
 function user_create(string $email, string $password): array
 {
     $email = trim($email);
@@ -407,65 +428,68 @@ function user_create(string $email, string $password): array
     try {
         $db->beginTransaction();
 
-        $stmt = $db->query("SELECT username_code FROM users WHERE username = '' ORDER BY username_code ASC");
-        $code = 1;
-        foreach ($stmt->fetchAll() as $row) {
-            $used = (int)$row['username_code'];
-            if ($used === $code) {
-                $code++;
-            } elseif ($used > $code) {
+        $data = [];
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            // Another registration may take the same AUTO_INCREMENT value;
+            // the UNIQUE key rejects it and we retry with the next number.
+            $code = user_next_uid_code($db);
+
+            $data = [
+                'username' => '',
+                'usernameCode' => $code,
+                'hasSetUsername' => false,
+                'email' => $email,
+                'passwordHash' => $hash,
+                'rating' => 0,
+                'battleRating' => 0,
+                'eco' => [
+                    'ac' => (int)($config['default_ac'] ?? 0),
+                    'dp' => (int)($config['default_dp'] ?? 0),
+                    'navi' => (int)($config['default_navi'] ?? 0),
+                ],
+                'style' => ['title' => 'NWelcomeBack', 'background' => 'BGDefault'],
+                'owned' => [
+                    'titles' => [],
+                    'backgrounds' => [['id' => 'BGDefault', 'acquiredAt' => $iso, 'new' => false]],
+                    'purchases' => [],
+                ],
+                'mailsRead' => [],
+                'mailsClaimed' => [],
+                'mailsFavorite' => [],
+                'mailsDeleted' => [],
+                'announcementsRead' => [],
+                'battleBanned' => false,
+                'battleBanUntil' => '1970-01-01T00:00:00.000Z',
+                'currentRankSession' => '',
+                'ranksResult' => [],
+                'maxClearedCommonChallenge' => 0,
+                'prdOnline' => false,
+                'prdOnlineTime' => -1,
+                'createdAt' => $iso,
+                'updatedAt' => $iso,
+            ];
+
+            try {
+                $stmt = $db->prepare(
+                    'INSERT INTO users (id, email, username, username_code, rating, battle_rating, data, created_at, updated_at)
+                     VALUES (?, ?, ?, ?, 0, 0, ?, ?, ?)'
+                );
+                $stmt->execute([
+                    $id,
+                    $email,
+                    '',
+                    $code,
+                    json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                    $now,
+                    $now,
+                ]);
                 break;
+            } catch (PDOException $error) {
+                if (!user_is_duplicate_uid_code($error) || $attempt === 4) {
+                    throw $error;
+                }
             }
         }
-
-        $data = [
-            'username' => '',
-            'usernameCode' => $code,
-            'hasSetUsername' => false,
-            'email' => $email,
-            'passwordHash' => $hash,
-            'rating' => 0,
-            'battleRating' => 0,
-            'eco' => [
-                'ac' => (int)($config['default_ac'] ?? 0),
-                'dp' => (int)($config['default_dp'] ?? 0),
-                'navi' => (int)($config['default_navi'] ?? 0),
-            ],
-            'style' => ['title' => 'NWelcomeBack', 'background' => 'BGDefault'],
-            'owned' => [
-                'titles' => [],
-                'backgrounds' => [['id' => 'BGDefault', 'acquiredAt' => $iso, 'new' => false]],
-                'purchases' => [],
-            ],
-            'mailsRead' => [],
-            'mailsClaimed' => [],
-            'mailsFavorite' => [],
-            'mailsDeleted' => [],
-            'announcementsRead' => [],
-            'battleBanned' => false,
-            'battleBanUntil' => '1970-01-01T00:00:00.000Z',
-            'currentRankSession' => '',
-            'ranksResult' => [],
-            'maxClearedCommonChallenge' => 0,
-            'prdOnline' => false,
-            'prdOnlineTime' => -1,
-            'createdAt' => $iso,
-            'updatedAt' => $iso,
-        ];
-
-        $stmt = $db->prepare(
-            'INSERT INTO users (id, email, username, username_code, rating, battle_rating, data, created_at, updated_at)
-             VALUES (?, ?, ?, ?, 0, 0, ?, ?, ?)'
-        );
-        $stmt->execute([
-            $id,
-            $email,
-            '',
-            $code,
-            json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-            $now,
-            $now,
-        ]);
 
         $db->commit();
         return [true, null, $id];
@@ -514,7 +538,7 @@ function user_set_password(string $userId, string $password): void
 }
 
 /**
- * 设置用户名；与游戏服务器一样，同一用户名下自动分配最小的 username_code。
+ * 设置用户名；UID 在注册时按顺序分配，改名不会重新编号。
  *
  * @return array{0: bool, 1: string, 2?: int}
  */
@@ -529,25 +553,21 @@ function user_set_username(string $userId, string $username): array
     try {
         $db->beginTransaction();
 
-        $stmt = $db->prepare('SELECT id, username_code FROM users WHERE username = ?');
-        $stmt->execute([$username]);
-        $used = [];
-        foreach ($stmt->fetchAll() as $row) {
-            if ((string)$row['id'] !== $userId) {
-                $used[(int)$row['username_code']] = true;
-            }
+        $stmt = $db->prepare('SELECT username_code FROM users WHERE id = ?');
+        $stmt->execute([$userId]);
+        $row = $stmt->fetch();
+        if ($row === false) {
+            $db->rollBack();
+            return [false, '该用户不存在'];
         }
-        $code = 1;
-        while (isset($used[$code])) {
-            $code++;
-        }
+        $code = (int)($row['username_code'] ?? 0);
 
         $stmt = $db->prepare(
             "UPDATE users
-             SET username = ?, username_code = ?, data = JSON_SET(data, '$.hasSetUsername', true), updated_at = ?
+             SET username = ?, data = JSON_SET(data, '$.hasSetUsername', true), updated_at = ?
              WHERE id = ?"
         );
-        $stmt->execute([$username, $code, db_now(), $userId]);
+        $stmt->execute([$username, db_now(), $userId]);
 
         $db->commit();
         return [true, '用户名已更新为 ' . $username . '，UID #' . $code, $code];

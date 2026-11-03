@@ -57,6 +57,8 @@ The repository also contains the 4.12.1 client patch and deployment notes:
   `global-metadata.dat` / `libil2cpp.so` pair when the APK is unavailable.
 - `scripts/prepare_hotassets.py` — turn the phone's `files/assetpacks` folder
   into a static hot-asset root.
+- `scripts/migrate_uid_registration_order.sql` — one-off migration for databases
+  created before UIDs became global registration-order numbers.
 - `schema.sql` — MySQL 8.0 schema (also created automatically).
 
 ## Website

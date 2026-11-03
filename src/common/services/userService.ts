@@ -10,57 +10,68 @@ export function buildUserService(app: FastifyInstance) {
             return await bcrypt.hash(password, 10);
         },
 
+        /**
+         * 全服下一个序号，按注册顺序递增。`username_code` 是 AUTO_INCREMENT
+         * 列，所以删号也不会回退，序号不会复用。
+         */
+        async nextUsernameCode(): Promise<number> {
+            const [rows] = await app.mysql.query(
+                "SELECT AUTO_INCREMENT AS next_code FROM information_schema.TABLES " +
+                "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users'",
+            );
+            const value = Number((rows as any[])[0]?.next_code);
+            if (Number.isFinite(value) && value > 0) {
+                return value;
+            }
+
+            const [fallback] = await app.mysql.query(
+                "SELECT COALESCE(MAX(username_code), 0) + 1 AS next_code FROM users",
+            );
+            return Number((fallback as any[])[0]?.next_code) || 1;
+        },
+
         async createUser(email: string, password: string): Promise<UserDoc> {
             const passwordHash = await this.hashPassword(password);
 
-            let selectedCode = 1;
-            const usedCodes = await User.find({ username: "" })
-                .select("usernameCode")
-                .sort({ usernameCode: 1 });
+            // Two registrations can read the same AUTO_INCREMENT value; the
+            // UNIQUE key on username_code rejects the loser, which then retries
+            // with the next number.
+            for (let attempt = 0; attempt < 5; attempt++) {
+                const selectedCode = await this.nextUsernameCode();
+                try {
+                    return await User.create({
+                        username: "",
+                        usernameCode: selectedCode,
+                        hasSetUsername: false,
+                        email,
+                        passwordHash,
 
-            for (const user of usedCodes) {
-                if (user.usernameCode == selectedCode) {
-                    selectedCode++;
-                } else if (user.usernameCode > selectedCode) {
-                    break;
+                        eco: {
+                            ac: app.config.CONFIG_DEFAULT_AC,
+                            dp: app.config.CONFIG_DEFAULT_DP,
+                            navi: app.config.CONFIG_DEFAULT_NAVI,
+                        },
+                    });
+                } catch (error: any) {
+                    const duplicateCode = error?.code === "ER_DUP_ENTRY" &&
+                        String(error?.sqlMessage ?? "").includes("uq_users_username_code");
+                    if (!duplicateCode || attempt === 4) {
+                        throw error;
+                    }
                 }
             }
 
-            return await User.create({
-                username: "",
-                usernameCode: selectedCode,
-                hasSetUsername: false,
-                email,
-                passwordHash,
-
-                eco: {
-                    ac: app.config.CONFIG_DEFAULT_AC,
-                    dp: app.config.CONFIG_DEFAULT_DP,
-                    navi: app.config.CONFIG_DEFAULT_NAVI,
-                },
-            });
+            throw new Error("Failed to allocate a username code");
         },
 
         async setInitialUsername(user: UserDoc, username: string) {
-            let selectedCode = 1;
-            const usedCodes = await User.find({ username })
-                .select("usernameCode")
-                .sort({ usernameCode: 1 });
-
-            for (const existingUser of usedCodes) {
-                if (existingUser.usernameCode == selectedCode) {
-                    selectedCode++;
-                } else if (existingUser.usernameCode > selectedCode) {
-                    break;
-                }
-            }
-
+            // The UID is fixed at registration; choosing a name only fills in
+            // the display name.
             const result = await User.findByIdAndUpdate(
                 user._id,
                 {
                     $set: {
                         username,
-                        usernameCode: selectedCode,
                         hasSetUsername: true,
                     },
                 },
@@ -68,7 +79,6 @@ export function buildUserService(app: FastifyInstance) {
             );
             if (result) {
                 user.username = result.username;
-                user.usernameCode = result.usernameCode;
                 user.hasSetUsername = result.hasSetUsername;
             }
         },

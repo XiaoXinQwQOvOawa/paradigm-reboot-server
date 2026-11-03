@@ -13,7 +13,7 @@ const SCHEMA = [
         \`id\` CHAR(24) NOT NULL,
         \`email\` VARCHAR(255) NOT NULL,
         \`username\` VARCHAR(255) NOT NULL DEFAULT '',
-        \`username_code\` INT NOT NULL DEFAULT 0,
+        \`username_code\` INT NOT NULL AUTO_INCREMENT,
         \`rating\` INT NOT NULL DEFAULT 0,
         \`battle_rating\` INT NOT NULL DEFAULT 0,
         \`data\` JSON NOT NULL,
@@ -21,7 +21,7 @@ const SCHEMA = [
         \`updated_at\` DATETIME(3) NOT NULL,
         PRIMARY KEY (\`id\`),
         UNIQUE KEY \`uq_users_email\` (\`email\`),
-        UNIQUE KEY \`uq_users_username_code\` (\`username\`, \`username_code\`),
+        UNIQUE KEY \`uq_users_username_code\` (\`username_code\`),
         KEY \`idx_users_battle_rating\` (\`battle_rating\`)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci`,
     `CREATE TABLE IF NOT EXISTS \`user_saves\` (
