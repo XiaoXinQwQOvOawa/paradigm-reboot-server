@@ -100,7 +100,9 @@ export function buildPlayService(app: FastifyInstance) {
                 const songData = app.gameDataService.getSongData(songId);
 
                 if (songData) {
-                    if ((songData.version.x == 4 && songData.version.y >= 8) || songData.version.x > 4) {
+                    // Songs from the current major version (4.0.0 and later)
+                    // count toward B15; older songs go to B35.
+                    if (songData.version.x >= 4) {
                         season.push(play);
                     } else {
                         nonSeason.push(play);

@@ -677,7 +677,9 @@ function chart_info(string $chartId): array
         'difficulty' => $difficulty,
         'difficulty_label' => difficulty_label($difficulty),
         'constant' => $constant,
-        'season' => ($versionX === 4 && $versionY >= 8) || $versionX > 4,
+        // Songs from the current major version (4.0.0 and later) count toward
+        // B15; older songs go to B35.
+        'season' => $versionX >= 4,
         'version_x' => $versionX,
         'version_y' => $versionY,
     ];
