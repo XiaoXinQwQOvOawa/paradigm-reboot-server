@@ -166,24 +166,43 @@ export function buildMailService(app: FastifyInstance) {
         },
 
         async gameplaySendStormyRageMail(user: UserDoc): Promise<void> {
+            // The mailbox UI draws attachments by looking the type up in its
+            // item type list; an unknown type makes Select throw before the
+            // init callback runs, leaving the whole mailbox non-interactable.
+            // Style rewards must therefore be granted directly instead of
+            // being attached to the mail.
+            if (!user.owned.backgrounds.some((item) => item.id === "BGEverlastingRain")) {
+                await app.userService.addOwnedItem(user, "backgrounds", "BGEverlastingRain");
+            }
+
             const existingMail = await Mail.findOne({
                 sender: "The Storm",
                 title: "The Key",
                 receipents: user._id
             });
 
-            if (!existingMail) {
-                await app.mailService.sendMail(
-                    "The Storm",
-                    "The Key",
-                    "Please save it properly.",
-                    false,
-                    [(user._id as any).toString()],
-                    new Date(Date.now() + 999999999),
-                    [{ type: "background", count: 1, id: "BGEverlastingRain" }],
-                    []
-                );
+            if (existingMail) {
+                // Older saves were delivered a "background" attachment which
+                // the client cannot render; drop it so the mailbox opens.
+                if (Array.isArray(existingMail.items) && existingMail.items.length > 0) {
+                    await Mail.findOneAndUpdate(
+                        { _id: existingMail._id },
+                        { $set: { items: [] } }
+                    );
+                }
+                return;
             }
+
+            await app.mailService.sendMail(
+                "The Storm",
+                "The Key",
+                "Please save it properly.",
+                false,
+                [(user._id as any).toString()],
+                new Date(Date.now() + 999999999),
+                [],
+                []
+            );
         }
     };
 }
