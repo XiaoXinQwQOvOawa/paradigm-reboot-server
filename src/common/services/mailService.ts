@@ -3,6 +3,18 @@ import type { MailDoc } from "../models/Mail";
 import type { UserSaveDoc } from "../models/UserSave";
 import { UserDoc } from "../models/User";
 
+// The mailbox UI renders attachments by indexing a fixed sprite list with the
+// item type. Unknown types make the client throw while building the mail card
+// and leave the whole mailbox non-interactable, so only currency entries may
+// be exposed in mail responses. Other rewards stay in the mail record and are
+// granted server-side when the mail is opened.
+const CLIENT_VISIBLE_ITEM_TYPES = new Set(["ac", "dp", "navi"]);
+
+const STORMY_RAGE_REWARDS = [
+    { type: "background", count: 1, id: "BGEverlastingRain" },
+    { type: "title", count: 1, id: "SDaizuMaruBothClear" },
+];
+
 export function buildMailService(app: FastifyInstance) {
     const { User, Mail } = app.models;
 
@@ -63,7 +75,30 @@ export function buildMailService(app: FastifyInstance) {
             return mail.items;
         },
 
-        async sendMail(sender: string, title: string, content: string, broadcast: boolean, receipents: string[], expireAt: Date, items: [{ type: string, count: number, id: string }] | [], links: [{ addr: string, text: string }] | []): Promise<MailDoc> {
+        getVisibleMailItems(mail: MailDoc): { type: string, count: number, id: string }[] {
+            return (mail.items ?? []).filter((item: any) =>
+                item && CLIENT_VISIBLE_ITEM_TYPES.has(item.type));
+        },
+
+        async grantMailItems(user: UserDoc, items: { type: string, count: number, id: string }[]): Promise<void> {
+            for (const item of items) {
+                if (item.type == "background" || item.type == "title") {
+                    const actualType = item.type == "background" ? "backgrounds" : "titles";
+                    if (!user.owned[actualType].find((i) => i.id == item.id)) {
+                        await app.userService.addOwnedItem(user, actualType, item.id);
+                    }
+                } else {
+                    await app.userService.addEconomy(
+                        user,
+                        // Is this right?
+                        item.type as "ac" | "dp" | "navi",
+                        item.count
+                    );
+                }
+            }
+        },
+
+        async sendMail(sender: string, title: string, content: string, broadcast: boolean, receipents: string[], expireAt: Date, items: { type: string, count: number, id: string }[], links: { addr: string, text: string }[]): Promise<MailDoc> {
             const result = await Mail.insertOne({
                 sender,
 
@@ -102,6 +137,11 @@ export function buildMailService(app: FastifyInstance) {
                 }
             }
 
+            // Attachments the client cannot draw (titles/backgrounds) are never
+            // exposed in the mail list, so deliver everything when the mail is
+            // opened. Favorited/claimed mails are skipped by claimMail.
+            await this.claimMail(user, mailId);
+
             const mails: MailDoc[] = await this.getMails(user);
             return mails.filter((mail: MailDoc) => !this.hasReadMail(user, mail.id));
         },
@@ -120,32 +160,7 @@ export function buildMailService(app: FastifyInstance) {
                 );
                 if (result) {
                     user.mailsClaimed = result.mailsClaimed;
-
-                    const items = await this.getMailItems(
-                        user,
-                        mailId
-                    );
-                    if (items) {
-                        for (const item of items) {
-                            if (item.type == "background" || item.type == "title") {
-                                const actualType = item.type == "background" ? "backgrounds" : "titles";
-                                if (!user.owned[actualType].find((i) => i.id == item.id)) {
-                                    await app.userService.addOwnedItem(
-                                        user,
-                                        item.type == "background" ? "backgrounds" : "titles",
-                                        item.id
-                                    );
-                                }
-                            } else {
-                                await app.userService.addEconomy(
-                                    user,
-                                    // Is this right?
-                                    item.type as "ac" | "dp" | "navi",
-                                    item.count
-                                );
-                            }
-                        }
-                    }
+                    await this.grantMailItems(user, await this.getMailItems(user, mailId) ?? []);
                 }
             }
         },
@@ -166,14 +181,11 @@ export function buildMailService(app: FastifyInstance) {
         },
 
         async gameplaySendStormyRageMail(user: UserDoc): Promise<void> {
-            // The mailbox UI draws attachments by looking the type up in its
-            // item type list; an unknown type makes Select throw before the
-            // init callback runs, leaving the whole mailbox non-interactable.
-            // Style rewards must therefore be granted directly instead of
-            // being attached to the mail.
-            if (!user.owned.backgrounds.some((item) => item.id === "BGEverlastingRain")) {
-                await app.userService.addOwnedItem(user, "backgrounds", "BGEverlastingRain");
-            }
+            // Grant both styles directly: the title normally comes from a
+            // client-side achievement and the mailbox cannot render style
+            // attachments, so relying on the mail UI would leave the reward
+            // locked for some players.
+            await this.grantMailItems(user, STORMY_RAGE_REWARDS);
 
             const existingMail = await Mail.findOne({
                 sender: "The Storm",
@@ -182,27 +194,31 @@ export function buildMailService(app: FastifyInstance) {
             });
 
             if (existingMail) {
-                // Older saves were delivered a "background" attachment which
-                // the client cannot render; drop it so the mailbox opens.
-                if (Array.isArray(existingMail.items) && existingMail.items.length > 0) {
+                // Repair legacy rows (the first version attached the background
+                // as an item, which froze the mailbox).
+                if (!Array.isArray(existingMail.items) || existingMail.items.length === 0) {
                     await Mail.findOneAndUpdate(
                         { _id: existingMail._id },
-                        { $set: { items: [] } }
+                        { $set: { items: STORMY_RAGE_REWARDS } }
                     );
                 }
+                // The rewards are already on the account, so keep the client's
+                // claimed badge in sync.
+                await this.claimMail(user, existingMail.id);
                 return;
             }
 
-            await app.mailService.sendMail(
+            const mail = await app.mailService.sendMail(
                 "The Storm",
                 "The Key",
                 "Please save it properly.",
                 false,
                 [(user._id as any).toString()],
                 new Date(Date.now() + 999999999),
-                [],
+                STORMY_RAGE_REWARDS,
                 []
             );
+            await this.claimMail(user, mail.id);
         }
     };
 }

@@ -2,7 +2,7 @@ import { FastifyPluginAsync } from "fastify";
 import type { MailDoc } from "../../../common/models/Mail";
 import type { UserDoc } from "../../../common/models/User";
 
-function formatMail(user: UserDoc, mail: MailDoc) {
+function formatMail(user: UserDoc, mail: MailDoc, items: { type: string, count: number, id: string }[]) {
     return {
         mail_id: mail.id,
         send_time: (mail.createdAt || mail.time).getTime() / 1000,
@@ -10,7 +10,7 @@ function formatMail(user: UserDoc, mail: MailDoc) {
         sender_name: mail.sender,
         title: mail.title,
         content: mail.content,
-        item: mail.items,
+        item: items,
         link: mail.link.map((link) => ({
             text: link.text ?? "",
             addr: link.addr ?? "",
@@ -38,7 +38,7 @@ const mailRoutes: FastifyPluginAsync = async (app) => {
         const mails = await app.mailService.getMails(user);
         return {
             status: "OK",
-            mail: mails.map((mail) => formatMail(user, mail)),
+            mail: mails.map((mail) => formatMail(user, mail, app.mailService.getVisibleMailItems(mail))),
         };
     });
 
@@ -62,7 +62,7 @@ const mailRoutes: FastifyPluginAsync = async (app) => {
         const mails = await app.mailService.getMails(user);
         return {
             status: "OK",
-            mail: mails.map((item) => formatMail(user, item)),
+            mail: mails.map((item) => formatMail(user, item, app.mailService.getVisibleMailItems(item))),
         };
     });
 

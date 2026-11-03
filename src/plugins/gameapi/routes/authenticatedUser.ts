@@ -583,7 +583,7 @@ const authenticatedUserRoutes: FastifyPluginAsync = async (app) => {
                     sender_name: mail.sender,
                     title: mail.title,
                     content: mail.content,
-                    item: mail.items, // NOTE: Schema might change and this might be incorrect. Let's leave it like that for now
+                    item: app.mailService.getVisibleMailItems(mail),
 
                     link: mail.link.map((l) => {
                         return {
@@ -637,7 +637,7 @@ const authenticatedUserRoutes: FastifyPluginAsync = async (app) => {
                     sender_name: mail.sender,
                     title: mail.title,
                     content: mail.content,
-                    item: mail.items, // NOTE: Schema might change and this might be incorrect. Let's leave it like that for now
+                    item: app.mailService.getVisibleMailItems(mail),
 
                     link: mail.link.map((l) => {
                         return {
