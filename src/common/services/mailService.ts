@@ -1,5 +1,6 @@
 import { FastifyInstance } from "fastify";
 import type { MailDoc } from "../models/Mail";
+import type { UserSaveDoc } from "../models/UserSave";
 import { UserDoc } from "../models/User";
 
 export function buildMailService(app: FastifyInstance) {
@@ -24,7 +25,26 @@ export function buildMailService(app: FastifyInstance) {
                 ],
             });
 
-            return mails.filter((mail: MailDoc) => !user.mailsDeleted.includes(mail.id));
+            const seenStoryMails = new Set<string>();
+            return mails.filter((mail: MailDoc) => {
+                if (user.mailsDeleted.includes(mail.id)) {
+                    return false;
+                }
+
+                // Concurrent save syncs could have created more than one copy
+                // of the Stormy Rage story mail in the past. Keep only the
+                // first one visible so a duplicated list cannot break the
+                // client mailbox.
+                if (mail.sender === "The Storm" && mail.title === "The Key") {
+                    const key = `${mail.sender}\u0000${mail.title}`;
+                    if (seenStoryMails.has(key)) {
+                        return false;
+                    }
+                    seenStoryMails.add(key);
+                }
+
+                return true;
+            });
         },
 
         async getUnreadMails(user: UserDoc): Promise<MailDoc[]> {
@@ -131,10 +151,17 @@ export function buildMailService(app: FastifyInstance) {
         },
 
         // Gameplay-related mails
-        async ensureStormyRageMail(user: UserDoc): Promise<void> {
-            const save = await app.userSaveService.getSave(user);
-            if (Number(save.data.get("/sp/storm_rage_mail")) == 1) {
-                await this.gameplaySendStormyRageMail(user);
+        async ensureStormyRageMail(user: UserDoc, existingSave?: UserSaveDoc | null): Promise<void> {
+            try {
+                const save = existingSave !== undefined
+                    ? existingSave
+                    : await app.userSaveService.peekSave(user);
+                if (save && Number(save.data.get("/sp/storm_rage_mail")) == 1) {
+                    await this.gameplaySendStormyRageMail(user);
+                }
+            } catch (error) {
+                // A missing story mail must never make the mailbox unusable.
+                app.log.error({ err: error }, "failed to ensure Stormy Rage mail");
             }
         },
 

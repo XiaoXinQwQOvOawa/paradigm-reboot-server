@@ -128,7 +128,7 @@ const authenticatedUserRoutes: FastifyPluginAsync = async (app) => {
             const userSave = await app.userSaveService.getSave(request.user);
             // We implemented mail later on, so make sure the Stormy Rage
             // background mail exists for saves that already have the flag.
-            await app.mailService.ensureStormyRageMail(request.user);
+            await app.mailService.ensureStormyRageMail(request.user, userSave);
 
             // Force unlock GIGANTOMACHINA RBT chart
             const gigantomachinaTrackUnlockFlag = userSave.data.get("/trackunlock/s/gigantomachina");
@@ -329,10 +329,6 @@ const authenticatedUserRoutes: FastifyPluginAsync = async (app) => {
             if (request.user.currentRankSession != "") {
                 await app.userService.setRankSession(request.user, "");
             }
-
-            // Self-heal the Stormy Rage background mail, otherwise the client
-            // never gets the item required to reveal the hidden track.
-            await app.mailService.ensureStormyRageMail(request.user);
 
             const now = Math.floor(Date.now() / 1000);
             let paradigmOnlineActive = false;
