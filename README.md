@@ -55,6 +55,12 @@ The repository also contains the 4.12.1 client patch and deployment notes:
 - `scripts/patch_client.py` — repoint an APK at a custom API/battle server.
 - `scripts/patch_loose_files.py` — same rewrites for an already-extracted
   `global-metadata.dat` / `libil2cpp.so` pair when the APK is unavailable.
+- `scripts/patch_ipa.py` — repoint a decrypted iOS IPA at a custom API/battle
+  server: rewrites the metadata literals, NOPs the two `OTP.Get` calls in
+  `UnityFramework`, strips the invalidated code signature and adds an ATS
+  exception when plain `http://` bases are used. The output IPA is unsigned
+  and must be re-signed (Sideloadly, AltStore, TrollStore, eSign, ldid) before
+  installing.
 - `scripts/prepare_hotassets.py` — turn the phone's `files/assetpacks` folder
   into a static hot-asset root.
 - `scripts/migrate_uid_registration_order.sql` — one-off migration for databases
