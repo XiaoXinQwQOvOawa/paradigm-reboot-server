@@ -150,7 +150,7 @@ return [
     /* ============================ 段位 / 分页 ============================ */
 
     /*
-     * Rating 段位（显示值 = 数据库 rating / 100000）。
+     * Rating 段位（显示值 = 数据库 rating / 10000）。
      * key 需要与 assets/style.css 的 frame-* 配色对应。
      */
     'rating_frames' => [

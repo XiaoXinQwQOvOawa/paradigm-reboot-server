@@ -10,14 +10,20 @@ declare(strict_types=1);
 
 /* ============================ Rating 段位 / 格式 ============================ */
 
+/**
+ * 玩家总 Rating 的存储倍率。
+ * 游戏服务器 playService.updatePlayerRating 中 finalRating = floor((totalPlayRating / 50) * 100)，
+ * 而单曲 rating 本身已是显示值 * 100，因此 users.rating = 显示值 * 10000。
+ */
 function rating_scale(): float
 {
-    return 100000.0;
+    return 10000.0;
 }
 
+/** 单曲 Rating 的存储倍率（playService.calculatePlayRating 中显示值 * 100） */
 function play_rating_scale(): float
 {
-    return 1000.0;
+    return 100.0;
 }
 
 function format_rating(int|float $raw): string
