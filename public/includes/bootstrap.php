@@ -46,6 +46,65 @@ require_once __DIR__ . '/game.php';
 
 /* ============================ 会话 ============================ */
 
+/** 探测 Redis 是否真的可用（扩展存在、能连上、能 PING） */
+function app_redis_session_ready(array $redis): bool
+{
+    if (!class_exists('Redis')) {
+        return false;
+    }
+
+    $host = trim((string)($redis['host'] ?? ''));
+    $port = (int)($redis['port'] ?? 6379);
+    $timeout = max(0.1, (float)($redis['timeout'] ?? 1.0));
+    if ($host === '' || $port <= 0) {
+        return false;
+    }
+
+    try {
+        $client = new Redis();
+        if (!$client->connect($host, $port, $timeout)) {
+            return false;
+        }
+        $password = (string)($redis['password'] ?? '');
+        if ($password !== '' && !$client->auth($password)) {
+            return false;
+        }
+        $database = max(0, (int)($redis['database'] ?? 0));
+        if ($database > 0) {
+            $client->select($database);
+        }
+        $pong = $client->ping();
+        $client->close();
+        return $pong === true || $pong === '+PONG' || $pong === 'PONG';
+    } catch (Throwable $e) {
+        return false;
+    }
+}
+
+/** 组装 phpredis 会话处理器所需的 save_path */
+function app_redis_session_save_path(array $redis): string
+{
+    $host = trim((string)($redis['host'] ?? '127.0.0.1'));
+    $port = (int)($redis['port'] ?? 6379);
+    $timeout = number_format(max(0.1, (float)($redis['timeout'] ?? 1.0)), 2, '.', '');
+    $timeout = rtrim(rtrim($timeout, '0'), '.');
+
+    $params = [];
+    $password = (string)($redis['password'] ?? '');
+    if ($password !== '') {
+        $params[] = 'auth=' . rawurlencode($password);
+    }
+    $params[] = 'database=' . max(0, (int)($redis['database'] ?? 0));
+    $params[] = 'timeout=' . $timeout;
+
+    $prefix = (string)($redis['prefix'] ?? '');
+    if ($prefix !== '') {
+        $params[] = 'prefix=' . rawurlencode($prefix);
+    }
+
+    return 'tcp://' . $host . ':' . $port . '?' . implode('&', $params);
+}
+
 function app_session_start(): void
 {
     if (session_status() === PHP_SESSION_ACTIVE) {
@@ -59,15 +118,32 @@ function app_session_start(): void
     @ini_set('session.cookie_lifetime', (string)$lifetime);
     @ini_set('session.use_strict_mode', '1');
 
-    $savePath = trim((string)($config['session_save_path'] ?? ''));
-    if ($savePath === '') {
-        $savePath = rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'paradigm_web_sessions';
+    $redis = isset($config['session_redis']) && is_array($config['session_redis'])
+        ? $config['session_redis']
+        : [];
+    $handler = strtolower(trim((string)($config['session_handler'] ?? 'files')));
+    if ($handler !== 'redis' || !app_redis_session_ready($redis)) {
+        $handler = 'files';
     }
-    if (!is_dir($savePath)) {
-        @mkdir($savePath, 0770, true);
-    }
-    if (is_dir($savePath) && is_writable($savePath)) {
-        @ini_set('session.save_path', $savePath);
+
+    if ($handler === 'redis') {
+        @ini_set('session.save_handler', 'redis');
+        @ini_set('session.save_path', app_redis_session_save_path($redis));
+    } else {
+        @ini_set('session.save_handler', 'files');
+
+        $savePath = trim((string)($config['session_save_path'] ?? ''));
+        if ($savePath === '') {
+            $savePath = rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'paradigm_web_sessions';
+        }
+        if (!is_dir($savePath)) {
+            @mkdir($savePath, 0770, true);
+        }
+        if (is_dir($savePath) && is_writable($savePath)) {
+            @ini_set('session.save_path', $savePath);
+        } else {
+            @ini_set('session.save_path', rtrim(sys_get_temp_dir(), '/\\'));
+        }
     }
 
     $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
@@ -86,7 +162,10 @@ function app_session_start(): void
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
-    session_start();
+
+    if (@session_start() === false) {
+        error_log('[paradigm-web] session_start() 失败，会话相关功能可能不可用');
+    }
 }
 
 /* ============================ 通用工具 ============================ */

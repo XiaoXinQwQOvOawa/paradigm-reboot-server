@@ -5,3 +5,6 @@ assets/*
 data/catalog
 public/config.php
 *.zip
+# CodeArts 工具目录
+.arts/
+.codeartsdoer/

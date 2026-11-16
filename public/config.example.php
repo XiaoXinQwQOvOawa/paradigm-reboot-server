@@ -75,7 +75,37 @@ return [
 
     'session_name'      => 'paradigm_web',
     'session_lifetime'  => 60 * 60 * 24 * 30,
+
+    /*
+     * 文件会话的保存目录，留空时使用系统临时目录下的 paradigm_web_sessions。
+     * 仅在 session_handler = files 时生效。
+     */
     'session_save_path' => '',
+
+    /*
+     * 会话存储方式：
+     * - files：PHP 文件会话（默认，无需额外服务）
+     * - redis：使用 Redis 存储会话
+     *
+     * 程序会显式覆盖 php.ini 的 session.save_handler。
+     * 服务器 php.ini 若配置了 session.save_handler = redis 但 Redis 未运行时，
+     * 页面会出现 "session_start(): Redis connection not available" 警告；
+     * 保持本项为 files 即可解决。选择 redis 时若连接失败也会自动回退 files。
+     */
+    'session_handler' => 'files',
+
+    /*
+     * session_handler = redis 时使用。需要 phpredis 扩展。
+     * password 为空表示无密码；database、timeout、prefix 可选。
+     */
+    'session_redis' => [
+        'host'     => '127.0.0.1',
+        'port'     => 6379,
+        'password' => '',
+        'database' => 0,
+        'timeout'  => 1.0,
+        'prefix'   => 'paradigm_sess:',
+    ],
 
     /* ============================ 密码重置 ============================ */
 
