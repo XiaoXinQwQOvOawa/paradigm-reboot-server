@@ -19,7 +19,7 @@ $config = app_config();
 $error = null;
 $email = '';
 $inviteCode = query_string('invite');
-$inviteRequired = !empty($config['invite_required']) && user_count() > 0;
+$inviteRequired = !empty($config['invite_required']);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = post_string('email');
@@ -88,7 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
-    $inviteRequired = !empty($config['invite_required']) && user_count() > 0;
+    $inviteRequired = !empty($config['invite_required']);
 }
 
 auth_page_start([
@@ -128,8 +128,12 @@ auth_page_start([
     <?php if ($inviteRequired): ?>
     <div class="field">
         <label for="invite_code">邀请码</label>
-        <input type="text" id="invite_code" name="invite_code" value="<?= e($inviteCode) ?>" required
-               autocomplete="off" placeholder="请输入邀请码" maxlength="32">
+        <div class="field-row">
+            <input type="text" id="invite_code" name="invite_code" value="<?= e($inviteCode) ?>" required
+                   autocomplete="off" placeholder="请输入邀请码" maxlength="32">
+            <a class="btn btn-ghost" href="https://shop.xiaoxinww.xin/cat/3"
+               target="_blank" rel="noopener noreferrer">获取邀请码</a>
+        </div>
         <p class="hint">需要有效的网站邀请码才能注册</p>
     </div>
     <?php endif; ?>
