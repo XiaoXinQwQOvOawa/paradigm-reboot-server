@@ -3,6 +3,7 @@ import fastifyEnv from "@fastify/env";
 
 import encryptionPlugin from "./common/plugins/encryption";
 import authPlugin from "./common/plugins/auth";
+import rootPagePlugin from "./common/plugins/rootPage";
 import mysqlPlugin from "./common/plugins/mysql";
 import modelsPlugin from "./common/plugins/models";
 import servicesPlugin from "./common/plugins/services";
@@ -206,6 +207,8 @@ async function main() {
         aesKey: Buffer.from(gameApiInstance.config.AES_KEY),
     });
     await gameApiInstance.register(authPlugin);
+    // Humans opening the root URL get a page instead of the default 404 JSON.
+    await gameApiInstance.register(rootPagePlugin);
     gameApiInstance.register(gameApiApp);
     gameApiInstance.listen({
         port: gameApiInstance.config.PORT,
@@ -240,6 +243,8 @@ async function main() {
         aesKey: Buffer.from(battleInstance.config.BATTLE_AES_KEY),
     });
     await battleInstance.register(authPlugin);
+    // Same friendly root page as the game API instance.
+    await battleInstance.register(rootPagePlugin);
     battleInstance.register(battleApp);
     battleInstance.listen({
         port: battleInstance.config.BATTLE_PORT,
