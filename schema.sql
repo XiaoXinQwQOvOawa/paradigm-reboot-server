@@ -1,12 +1,12 @@
--- MySQL 8.0 schema for Paradih.
+-- MySQL 8.0 schema for Paradigm.
 -- The server creates these tables automatically on startup, but this file is
 -- handy for manual provisioning.
 
-CREATE DATABASE IF NOT EXISTS `paradih`
+CREATE DATABASE IF NOT EXISTS `paradigm`
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_0900_ai_ci;
 
-USE `paradih`;
+USE `paradigm`;
 
 CREATE TABLE IF NOT EXISTS `users` (
     `id` CHAR(24) NOT NULL,
