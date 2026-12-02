@@ -10,6 +10,10 @@
 - 热更：目录 / 校验和 / 资源下载，支持 Range，可反代 CDN
 - 管理：账号、歌曲、成绩查询，`X-Api-Key` 保护
 
+## 前端
+
+用户中心 / 网页前端：[paradigm-reboot-web](https://github.com/XiaoXinQwQOvOawa/paradigm-reboot-web)
+
 ## 环境要求
 
 - Rust 1.80+
