@@ -7834,5 +7834,131 @@
             "invaded": 13.6,
             "massive": 16.7
         }
+    },
+    {
+        "songId": "s/lnguistics",
+        "title": "ln(guis·tics)",
+        "bpm": "175",
+        "genre": "Game Music",
+        "composer": "Sephid",
+        "illustrator": "",
+        "version": {
+            "x": 4,
+            "y": 12,
+            "z": -1
+        },
+        "charts": {
+            "detected": 5,
+            "invaded": 11.5,
+            "massive": 15.6
+        }
+    },
+    {
+        "songId": "s/remnath",
+        "title": "Remnath",
+        "bpm": "187",
+        "genre": "Game Music",
+        "composer": "ぺのれり",
+        "illustrator": "",
+        "version": {
+            "x": 4,
+            "y": 12,
+            "z": -1
+        },
+        "charts": {
+            "detected": 5,
+            "invaded": 12.5,
+            "massive": 15.8
+        }
+    },
+    {
+        "songId": "s/reendgrg",
+        "title": "Re：End of a Dream (GRG REMIX)",
+        "bpm": "216",
+        "genre": "Hard Renaissance",
+        "composer": "uma vs. モリモリあつし Remixed by ガリガリさむし",
+        "illustrator": "",
+        "version": {
+            "x": 4,
+            "y": 13,
+            "z": -1
+        },
+        "charts": {
+            "detected": 8,
+            "invaded": 13.9,
+            "massive": 16.8
+        }
+    },
+    {
+        "songId": "s/reendluca",
+        "title": "Re：End of a Dream (LucaProject Remix)",
+        "bpm": "183",
+        "genre": "Ethnic Waltz",
+        "composer": "uma vs. モリモリあつし Remixed by LucaProject",
+        "illustrator": "",
+        "version": {
+            "x": 4,
+            "y": 13,
+            "z": -1
+        },
+        "charts": {
+            "detected": 6,
+            "invaded": 12,
+            "massive": 15.7
+        }
+    },
+    {
+        "songId": "s/reendpirendora",
+        "title": "Re：End of a Dream (ぴれんどらー Re：mix)",
+        "bpm": "165-242",
+        "genre": "FullFlavor",
+        "composer": "uma vs. モリモリあつし Remixed by ぴれんどらー",
+        "illustrator": "",
+        "version": {
+            "x": 4,
+            "y": 13,
+            "z": -1
+        },
+        "charts": {
+            "detected": 7,
+            "invaded": 13,
+            "massive": 16.5
+        }
+    },
+    {
+        "songId": "s/reendredalicearan",
+        "title": "Re：End of a Dream (REDALiCE & aran Remix)",
+        "bpm": "204",
+        "genre": "Hardcore",
+        "composer": "uma vs. モリモリあつし Remixed by REDALiCE & aran",
+        "illustrator": "",
+        "version": {
+            "x": 4,
+            "y": 13,
+            "z": -1
+        },
+        "charts": {
+            "detected": 4,
+            "invaded": 10,
+            "massive": 14.7
+        }
+    },
+    {
+        "songId": "s/reenduma",
+        "title": "Re：Beyond the End of a Dream",
+        "bpm": "168",
+        "genre": "Eurobeat",
+        "composer": "uma vs. モリモリあつし Remixed by uma feat. ましろ",
+        "illustrator": "",
+        "version": {
+            "x": 4,
+            "y": 13,
+            "z": -1
+        },
+        "charts": {
+            "detected": 5,
+            "invaded": 11.5,
+            "massive": 15.7
+        }
     }
 ]
